@@ -6,9 +6,9 @@ For a finished project to explore, [download the examples](examples.html). Keep 
 
 ## Create a project from a finished panorama
 
-Choose **File → New from Panorama…** and select a full 360° equirectangular PNG with a 2:1 aspect ratio. The new project opens in **Preview**. Use **Retouch** to add patches or **Export** to create an image or publish the interactive panorama.
+Choose **File → New from Panorama…** and select a full 360° equirectangular PNG or JPEG with a 2:1 aspect ratio, such as a finished panorama from a RICOH THETA X. The new project opens in **Preview**. Use **Retouch** to add patches or **Export** to create an image or publish the interactive panorama.
 
-Save the project as a `.pw` to keep the imported image and any edits together. The project can be reopened after the original PNG is moved.
+Save the project as a `.pw` to keep the imported image and any edits together. JPEG imports are stored internally as PNG without another JPEG compression step. The project can be reopened after the original image is moved.
 
 ## Open recent projects
 

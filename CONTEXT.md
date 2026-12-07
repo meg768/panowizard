@@ -1,6 +1,6 @@
 # PanoWizard — Current Project Context
 
-Last reviewed: 2026-11-20.
+Last reviewed: 2026-12-07.
 
 This file contains current decisions, working conventions and unresolved issues.
 Earlier investigations, build logs and superseded decisions remain in Git history.
@@ -81,9 +81,11 @@ Generate Build Metadata phase produces local timestamp build IDs (`YYYYMMDDHHmm`
 and the About timestamp without editing tracked source files. Minute resolution
 means consecutive distribution builds need distinct build minutes.
 
-Last verified local installation (2026-11-20): **1.5 (202611200406)**, rebuilt
-from `pre-overlay` (`ed197fa`). Previous app and Vattenskada project package:
-`/Users/magnus/Library/Developer/Xcode/PanoWizard-pre-overlay-rollback-20261120-040709/`.
+Last verified local installation (2026-12-07): **1.5 (202612072057)** with
+JPEG panorama import, including the existing HTML sidecar changes. Release build,
+installed-bundle equality and deep/strict signature verification passed. Native
+File → New from Panorama accepted a JPEG and opened its rendered Preview.
+Previous app: `~/Library/Developer/Xcode/PanoWizardBackups/2026-12-07-205909-jpeg/PanoWizard.app`.
 Quit the app before restoring its complete backup as `/Applications/PanoWizard.app`.
 
 Last recorded Apple status, verified 2026-11-16, not a live status check:
@@ -104,8 +106,14 @@ Last recorded Apple status, verified 2026-11-16, not a live status check:
   original photographs into the package or alter them during experiments.
 - The package stores masks, the full panorama, ordered retouch patches,
   adjustments and view/export metadata. Preserve these on Save As/reopen.
-- File → New from Panorama imports an exact 2:1 equirectangular PNG into the
-  package and uses the existing retouch/preview/export pipeline without sources.
+- 2026-12-07: File → New from Panorama accepts exact 2:1 equirectangular PNG
+  and JPEG images. JPEG imports are decoded and stored as real PNG inside the
+  package; existing PNG bytes are preserved. Both use the existing
+  retouch/preview/export pipeline without sources. Signed Release build passed;
+  focused checks passed for JPG/JPEG conversion, unchanged PNG bytes, dimensions
+  and sampled pixels, save/reopen without the original, HTML export, and rejection
+  of corrupt/non-2:1 JPEGs. Magnus reported the change tested on 2026-12-07.
+  Camera-original THETA X images remain to be tried.
 - `source-access.json` is optional, project-specific app-scoped bookmark data.
   Restore access before source reads; retain active security scopes as needed.
 - Recover inaccessible sources through a native folder Grant Access panel,
@@ -210,6 +218,24 @@ installation/signature/bundle equality and native project opening verified;
 Overlay is absent from the sidebar. Evidence: work/pre-overlay-restore-20261120/.
 
 Publishing/export:
+
+- 2026-12-02: Per-project **Save panorama with project** is opt-in (older
+  projects default off). On explicit Save/Save As/save before closing, create
+  or overwrite `<project-name>.html` beside the `.pw` without replacement
+  confirmation, using current HTML size, JPEG quality and navigation settings.
+  Help: "Save an HTML copy next to the project, replacing any existing copy."
+  Manual Save and Publish keep their replacement confirmations. Sandbox access
+  to the containing folder may require a one-time folder grant, retained with
+  this project's access bookmarks. Project format remains 10.
+  Release 1.5 (202612022155) built and installed on MacBook Air; bundle equality
+  and deep/strict signature verification passed. Manual disposable-project check:
+  old project opens with option off; enable and Save creates self-contained HTML,
+  persists the flag and Save again proceeds without replacement confirmation.
+  The folder grant appeared once. Source checkout is currently on Mac mini at
+  `/Users/Shared/NAS/Skräp/GitHub/panowizard`; the former NAS/GitHub path is stale.
+  Remote signing failed with errSecInternalComponent; the successful signed build
+  used the identical source staged locally. Previous local app is preserved at
+  `~/Library/Developer/Xcode/PanoWizardBackups/2026-12-02-2153/PanoWizard.app`.
 
 - Self-contained HTML supports full native results using tiled WebGL textures;
   size and JPEG quality are independent choices. Original size is the default.

@@ -51,41 +51,55 @@ struct FilePanoramaExporter: PanoramaExporting {
         jpegQuality: Double = 0.82,
         to destinationURL: URL
     ) async throws {
+        try await Task.detached(priority: .userInitiated) {
+            try Self.writeHTML(panoramaURL: panoramaURL, adjustments: adjustments,
+                               title: title, initialViewpoint: initialViewpoint,
+                               size: size, jpegQuality: jpegQuality, to: destinationURL)
+        }.value
+    }
+
+    static func writeHTML(
+        panoramaURL: URL,
+        adjustments: PanoramaAdjustments,
+        title: String,
+        initialViewpoint: PanoramaViewpoint,
+        size: HTMLPanoramaSize = .medium,
+        jpegQuality: Double = 0.82,
+        to destinationURL: URL
+    ) throws {
         let dragDirection = UserDefaults.standard.bool(
             forKey: HTMLNavigationPreferences.invertDragDirection
         ) ? -1 : 1
         let scrollDirection = UserDefaults.standard.bool(
             forKey: HTMLNavigationPreferences.invertScrollZoom
         ) ? -1 : 1
-        try await Task.detached(priority: .userInitiated) {
-            let data = try Self.jpegData(from: panoramaURL, size: size, quality: jpegQuality)
-            // Separate small data elements avoid one enormous HTML script token.
-            // Decode into a Blob instead of a full-resolution data URL.
-            let chunkSize = 49_152
-            let panorama = stride(from: 0, to: data.count, by: chunkSize).map { offset in
-                let end = min(offset + chunkSize, data.count)
-                return "<script type=\"application/octet-stream\" class=\"panorama-chunk\">"
-                    + data.subdata(in: offset..<end).base64EncodedString() + "</script>"
-            }.joined(separator: "\n")
-            let safeTitle = title
-                .replacingOccurrences(of: "&", with: "&amp;")
-                .replacingOccurrences(of: "<", with: "&lt;")
-                .replacingOccurrences(of: ">", with: "&gt;")
-                .replacingOccurrences(of: "\"", with: "&quot;")
-            let html = Self.html(
-                title: safeTitle,
-                panoramaChunks: panorama,
-                adjustments: adjustments.sanitized,
-                initialViewpoint: initialViewpoint,
-                dragDirection: dragDirection,
-                scrollDirection: scrollDirection
-            )
-            try html.write(
-                to: destinationURL,
-                atomically: true,
-                encoding: .utf8
-            )
-        }.value
+        let data = try Self.jpegData(from: panoramaURL, size: size, quality: jpegQuality)
+        // Separate small data elements avoid one enormous HTML script token.
+        // Decode into a Blob instead of a full-resolution data URL.
+        let chunkSize = 49_152
+        let panorama = stride(from: 0, to: data.count, by: chunkSize).map { offset in
+            let end = min(offset + chunkSize, data.count)
+            return "<script type=\"application/octet-stream\" class=\"panorama-chunk\">"
+                + data.subdata(in: offset..<end).base64EncodedString() + "</script>"
+        }.joined(separator: "\n")
+        let safeTitle = title
+            .replacingOccurrences(of: "&", with: "&amp;")
+            .replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
+            .replacingOccurrences(of: "\"", with: "&quot;")
+        let html = Self.html(
+            title: safeTitle,
+            panoramaChunks: panorama,
+            adjustments: adjustments.sanitized,
+            initialViewpoint: initialViewpoint,
+            dragDirection: dragDirection,
+            scrollDirection: scrollDirection
+        )
+        try html.write(
+            to: destinationURL,
+            atomically: true,
+            encoding: .utf8
+        )
     }
 
     private static func jpegData(

@@ -54,28 +54,45 @@ struct PanoProjectDocument: FileDocument, Equatable {
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
         let data = try Data(contentsOf: url)
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              CGImageSourceGetType(source) as String? == UTType.png.identifier,
+              let imageType = CGImageSourceGetType(source) as String?,
+              [UTType.png.identifier, UTType.jpeg.identifier].contains(imageType),
               CGImageSourceGetStatus(source) == .statusComplete,
               let image = CGImageSourceCreateImageAtIndex(source, 0, [
                   kCGImageSourceShouldCacheImmediately: true
               ] as CFDictionary) else {
             throw CocoaError(.fileReadCorruptFile, userInfo: [
-                NSLocalizedDescriptionKey: "The PNG image could not be read."
+                NSLocalizedDescriptionKey: "The PNG or JPEG image could not be read."
             ])
         }
         guard image.width.isMultiple(of: 2), image.width / 2 == image.height else {
             throw CocoaError(.fileReadUnknown, userInfo: [
-                NSLocalizedDescriptionKey: "Choose an equirectangular PNG with a 2:1 aspect ratio.",
+                NSLocalizedDescriptionKey: "Choose an equirectangular PNG or JPEG with a 2:1 aspect ratio.",
                 NSLocalizedRecoverySuggestionErrorKey:
                     "The selected image is \(image.width) × \(image.height) pixels."
             ])
+        }
+        let panoramaData: Data
+        if imageType == UTType.jpeg.identifier {
+            let pngData = NSMutableData()
+            guard let destination = CGImageDestinationCreateWithData(
+                pngData, UTType.png.identifier as CFString, 1, nil
+            ) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            CGImageDestinationAddImage(destination, image, nil)
+            guard CGImageDestinationFinalize(destination) else {
+                throw CocoaError(.fileWriteUnknown)
+            }
+            panoramaData = pngData as Data
+        } else {
+            panoramaData = data
         }
         self.init(
             project: PanoProject(
                 title: url.deletingPathExtension().lastPathComponent,
                 importedPanorama: true
             ),
-            panoramaData: data
+            panoramaData: panoramaData
         )
     }
 

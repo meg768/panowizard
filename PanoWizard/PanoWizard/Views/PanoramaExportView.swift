@@ -8,7 +8,6 @@ import UniformTypeIdentifiers
 final class PanoramaExportController {
     var jpegQuality = 0.98
     var maximumWidth = 0
-    var htmlJPEGQuality = 0.82
     var errorMessage: String?
     var isExporting = false
 }
@@ -38,6 +37,9 @@ enum PanoramaImageFormat: String, CaseIterable, Sendable {
 struct PanoramaExportView: View {
     @AppStorage("PanoWizard.HTMLExport.size")
     private var htmlSize = HTMLPanoramaSize.original
+
+    @AppStorage("PanoWizard.HTMLExport.jpegQuality")
+    private var htmlJPEGQuality = 0.82
 
     @AppStorage(HTMLNavigationPreferences.invertDragDirection)
     private var invertDragDirection = false
@@ -106,7 +108,7 @@ struct PanoramaExportView: View {
                     }
                     .help("Small: 4096 px · Medium: 8192 px · Large: 12288 px · Original: saved panorama size")
 
-                    Picker("JPEG Quality", selection: $controller.htmlJPEGQuality) {
+                    Picker("JPEG Quality", selection: $htmlJPEGQuality) {
                         Text("Normal").tag(0.82)
                         Text("High").tag(0.92)
                         Text("Maximum").tag(0.98)
@@ -117,6 +119,13 @@ struct PanoramaExportView: View {
                     Toggle("Scroll down to zoom in", isOn: $invertScrollZoom)
                         .toggleStyle(.switch)
 
+                    Toggle("Save panorama with project", isOn: Binding(
+                        get: { model.project.savePanoramaWithProject == true },
+                        set: { model.project.savePanoramaWithProject = $0 }
+                    ))
+                    .toggleStyle(.switch)
+                    .help("Save an HTML copy next to the project, replacing any existing copy.")
+
                     HStack(spacing: 8) {
                         Button {
                             controller.exportHTML(
@@ -124,7 +133,8 @@ struct PanoramaExportView: View {
                                 projectName: projectName,
                                 projectDirectoryURL: projectDirectoryURL,
                                 viewpoint: model.panoramaViewpoint,
-                                size: htmlSize
+                                size: htmlSize,
+                                jpegQuality: htmlJPEGQuality
                             )
                         } label: {
                             Label(
@@ -142,7 +152,7 @@ struct PanoramaExportView: View {
                         .disabled(!model.canExportHTML || controller.isExporting)
                         .sheet(isPresented: $showingPublish) {
                             PanoramaPublishView(model: model, projectName: projectName,
-                                                size: htmlSize, jpegQuality: controller.htmlJPEGQuality)
+                                                size: htmlSize, jpegQuality: htmlJPEGQuality)
                         }
                     }
                 }
@@ -220,7 +230,8 @@ extension PanoramaExportController {
         projectName: String?,
         projectDirectoryURL: URL?,
         viewpoint: PanoramaViewpoint,
-        size: HTMLPanoramaSize
+        size: HTMLPanoramaSize,
+        jpegQuality: Double
     ) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.html]
@@ -239,7 +250,7 @@ extension PanoramaExportController {
             to: url,
             initialViewpoint: viewpoint,
             size: size,
-            jpegQuality: htmlJPEGQuality
+            jpegQuality: jpegQuality
         )
     }
 

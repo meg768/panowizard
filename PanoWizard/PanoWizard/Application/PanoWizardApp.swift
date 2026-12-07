@@ -518,7 +518,7 @@ private struct ProjectDocumentMenuCommands: Commands {
         let panel = NSOpenPanel()
         panel.title = "New from Panorama"
         panel.prompt = "Import"
-        panel.allowedContentTypes = [.png]
+        panel.allowedContentTypes = [.png, .jpeg]
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -876,22 +876,78 @@ private struct ProjectDocumentView: View {
 
     private func writeWorkingDocument(to url: URL) -> Bool {
         var snapshot = workingDocument
-        snapshot.sourceAccessBookmarks = SourceFileAccess.shared.bookmarks(
-            for: snapshot.project.images.map(\.url), preserving: snapshot.sourceAccessBookmarks
-        )
+        let htmlURL = url.deletingPathExtension().appendingPathExtension("html")
+        let saveHTML = snapshot.project.savePanoramaWithProject == true
+            && model?.canExportHTML == true
+        var projectWasSaved = false
         do {
+            if saveHTML, !authorizeHTMLDirectory(htmlURL.deletingLastPathComponent()) {
+                return false
+            }
+            let accessURLs = snapshot.project.images.map(\.url)
+                + (snapshot.project.savePanoramaWithProject == true ? [htmlURL] : [])
+            snapshot.sourceAccessBookmarks = SourceFileAccess.shared.bookmarks(
+                for: accessURLs, preserving: snapshot.sourceAccessBookmarks
+            )
             try snapshot.writeAtomically(to: url)
             sourceAccessBookmarks = snapshot.sourceAccessBookmarks
             saveURL = url
             savedDocument = snapshot
+            projectWasSaved = true
             synchronizeSystemDocument(with: url)
             NSDocumentController.shared.noteNewRecentDocumentURL(url)
             updateWindowState()
+            if saveHTML, let model {
+                let size = HTMLPanoramaSize(rawValue:
+                    UserDefaults.standard.string(forKey: "PanoWizard.HTMLExport.size") ?? ""
+                ) ?? .original
+                let quality = UserDefaults.standard.object(
+                    forKey: "PanoWizard.HTMLExport.jpegQuality"
+                ) as? Double ?? 0.82
+                if let panoramaURL = model.currentPanoramaURL {
+                    try FilePanoramaExporter.writeHTML(
+                        panoramaURL: panoramaURL, adjustments: model.panoramaAdjustments,
+                        title: snapshot.project.title, initialViewpoint: model.panoramaViewpoint,
+                        size: size, jpegQuality: quality, to: htmlURL
+                    )
+                }
+            }
             return true
         } catch {
-            saveErrorTitle = "Could Not Save"
+            saveErrorTitle = projectWasSaved ? "Project Saved, but HTML Export Failed" : "Could Not Save"
             saveError = error.localizedDescription
             return false
+        }
+    }
+
+    /// Saving a selected project does not grant sandbox access to sibling files.
+    /// Request the containing folder only when it is needed for the HTML copy.
+    private func authorizeHTMLDirectory(_ directory: URL) -> Bool {
+        let probe = directory.appendingPathComponent(".panowizard-\(UUID().uuidString)")
+        do {
+            try Data().write(to: probe, options: .atomic)
+            try FileManager.default.removeItem(at: probe)
+            return true
+        } catch {
+            let panel = NSOpenPanel()
+            panel.title = "Allow Saving Panorama with Project"
+            panel.message = "Select the project folder to allow PanoWizard to save its HTML copy there."
+            panel.prompt = "Allow"
+            panel.canChooseFiles = false
+            panel.canChooseDirectories = true
+            panel.directoryURL = directory
+            panel.allowsMultipleSelection = false
+            guard panel.runModal() == .OK, let selected = panel.url,
+                  selected.resolvingSymlinksInPath().standardizedFileURL
+                    == directory.resolvingSymlinksInPath().standardizedFileURL else { return false }
+            do {
+                try SourceFileAccess.shared.retain(selected)
+                return true
+            } catch {
+                saveErrorTitle = "Could Not Access HTML Folder"
+                saveError = error.localizedDescription
+                return false
+            }
         }
     }
 

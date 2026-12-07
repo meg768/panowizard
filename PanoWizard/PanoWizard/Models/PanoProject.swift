@@ -57,6 +57,7 @@ struct PanoProject: Codable, Equatable, Sendable {
     var panoramaAdjustments: PanoramaAdjustments
     var publishPath: String?
     var publishFilename: String?
+    var savePanoramaWithProject: Bool?
     var littlePlanetSettings: LittlePlanetSettings?
     let importedPanorama: Bool?
 
@@ -72,6 +73,7 @@ struct PanoProject: Codable, Equatable, Sendable {
         panoramaAdjustments: PanoramaAdjustments = .neutral,
         publishPath: String? = nil,
         publishFilename: String? = nil,
+        savePanoramaWithProject: Bool? = nil,
         littlePlanetSettings: LittlePlanetSettings? = nil,
         importedPanorama: Bool? = nil
     ) {
@@ -86,6 +88,7 @@ struct PanoProject: Codable, Equatable, Sendable {
         self.panoramaAdjustments = panoramaAdjustments
         self.publishPath = publishPath
         self.publishFilename = publishFilename
+        self.savePanoramaWithProject = savePanoramaWithProject
         self.littlePlanetSettings = littlePlanetSettings
         self.importedPanorama = importedPanorama
     }
