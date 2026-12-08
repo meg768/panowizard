@@ -4,6 +4,7 @@ import SwiftUI
 /// A project without sources is ready to begin, regardless of its selected workspace.
 struct EmptyProjectWelcomeView: View {
     let addImages: () -> Void
+    let addEquirectangularImage: () -> Void
     @State private var backgroundImage: NSImage? = {
         guard let directory = Bundle.main.resourceURL?.appendingPathComponent("Backgrounds"),
               let files = try? FileManager.default.contentsOfDirectory(
@@ -19,17 +20,17 @@ struct EmptyProjectWelcomeView: View {
             Image(systemName: "photo.badge.plus")
                 .font(.system(size: 44))
                 .foregroundStyle(.white.opacity(0.8))
-            Text("Create a Panorama")
+            Text("New Panorama")
                 .font(.system(size: 32, weight: .semibold))
-            Text("Add overlapping photos, then create your panorama.")
+            Text("Add overlapping photos or an equirectangular image.")
                 .font(.title3)
                 .foregroundStyle(.white.opacity(0.85))
             VStack(spacing: 12) {
                 Button(action: addImages) {
                     Label("Add Images…", systemImage: "plus")
                 }
-                Button("Open Existing Panorama…") {
-                    NSDocumentController.shared.openDocument(nil)
+                Button(action: addEquirectangularImage) {
+                    Label("Add Equirectangular Image…", systemImage: "pano")
                 }
             }
             .buttonStyle(WorkspaceToolbarPillStyle())

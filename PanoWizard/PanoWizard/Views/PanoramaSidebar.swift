@@ -16,6 +16,7 @@ struct PanoramaSidebar: View {
                     .background(.bar)
 
                 Button {
+                    model.importsEquirectangularImage = false
                     model.isImporterPresented = true
                 } label: {
                     Label("Add Images…", systemImage: "plus")
@@ -25,6 +26,22 @@ struct PanoramaSidebar: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
                 .help("Add source images")
+                .disabled(model.phase != .ready)
+
+                if model.project.images.isEmpty, model.currentPanoramaURL == nil {
+                    Button {
+                        model.importsEquirectangularImage = true
+                        model.isImporterPresented = true
+                    } label: {
+                        Label("Add Equirectangular Image…", systemImage: "pano")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(WorkspaceToolbarPillStyle())
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+                    .disabled(!model.canImportEquirectangularImage)
+                    .help("Add a complete 2:1 panorama in PNG or JPEG format")
+                }
             }
 
             ZStack {

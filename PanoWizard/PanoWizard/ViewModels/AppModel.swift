@@ -57,6 +57,8 @@ final class AppModel {
     var selection: ProjectSelection?
     var phase: Phase = .ready
     var isImporterPresented = false
+    var importsEquirectangularImage = false
+    var panoramaImportError: String?
     var skippedFileCount = 0
     var stitchedResultURL: URL?
     var retouchedPanoramaURL: URL?
@@ -181,6 +183,11 @@ final class AppModel {
 
     var canAddSourceImages: Bool { project.importedPanorama != true }
 
+    var canImportEquirectangularImage: Bool {
+        canAddSourceImages && project.images.isEmpty
+            && currentPanoramaURL == nil && phase == .ready
+    }
+
     var canStitch: Bool {
         canAddSourceImages && project.images.filter(\.isEnabled).count >= 2
             && (phase == .ready || isStitchFailure)
@@ -217,6 +224,31 @@ final class AppModel {
 
     func resetPanoramaAdjustments() {
         project.setPanoramaAdjustments(.neutral)
+    }
+
+    func importEquirectangularImage(from url: URL) {
+        guard canImportEquirectangularImage else { return }
+        phase = .importing
+        Task {
+            do {
+                let document = try await Task.detached(priority: .userInitiated) {
+                    try PanoProjectDocument(importingPanoramaAt: url)
+                }.value
+                guard let data = document.panoramaData,
+                      let restoredURL = Self.restoreData(
+                        data, filename: "panorama.png", in: workingDirectory
+                      ) else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                project = document.project
+                stitchedResultURL = restoredURL
+                panoramaRevision += 1
+                selection = .panorama
+            } catch {
+                panoramaImportError = error.localizedDescription
+            }
+            phase = .ready
+        }
     }
 
     func importURLs(_ urls: [URL]) {

@@ -87,7 +87,10 @@ struct ContentView: View {
                     : model.selectedPreviewURL != nil,
                 canAddImages: model.canAddSourceImages,
                 hasImages: model.canAddSourceImages && !model.project.images.isEmpty,
-                addImages: { model.isImporterPresented = true },
+                addImages: {
+                    model.importsEquirectangularImage = false
+                    model.isImporterPresented = true
+                },
                 removeAllImages: { confirmsRemoveAllImages = true }
             )
         )
@@ -114,14 +117,26 @@ struct ContentView: View {
         }
         .fileImporter(
             isPresented: $model.isImporterPresented,
-            allowedContentTypes: [.image],
-            allowsMultipleSelection: true
+            allowedContentTypes: model.importsEquirectangularImage ? [.png, .jpeg] : [.image],
+            allowsMultipleSelection: !model.importsEquirectangularImage
         ) { result in
             if case .success(let urls) = result {
-                model.importURLs(urls)
+                if model.importsEquirectangularImage, let url = urls.first {
+                    model.importEquirectangularImage(from: url)
+                } else {
+                    model.importURLs(urls)
+                }
             }
         }
         .fileDialogDefaultDirectory(projectDirectoryURL ?? model.sourceDirectoryURL)
+        .alert("Could Not Import Equirectangular Image", isPresented: Binding(
+            get: { model.panoramaImportError != nil },
+            set: { if !$0 { model.panoramaImportError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(model.panoramaImportError ?? "Unknown error")
+        }
         .sheet(isPresented: stitchPresentation) {
             PanoramaStitchProgressSheet(model: model)
         }
@@ -153,9 +168,17 @@ struct ContentView: View {
             ZStack {
                 if model.canAddSourceImages, model.project.images.isEmpty,
                    model.currentPanoramaURL == nil {
-                    EmptyProjectWelcomeView {
-                        model.isImporterPresented = true
-                    }
+                    EmptyProjectWelcomeView(
+                        addImages: {
+                            model.importsEquirectangularImage = false
+                            model.isImporterPresented = true
+                        },
+                        addEquirectangularImage: {
+                            model.importsEquirectangularImage = true
+                            model.isImporterPresented = true
+                        }
+                    )
+                    .disabled(model.phase != .ready)
                 } else if model.selection == .export {
                     PanoramaExportView(
                         model: model,

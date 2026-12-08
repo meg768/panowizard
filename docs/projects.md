@@ -1,14 +1,14 @@
 # Creating and Opening Projects
 
-PanoWizard starts in a normal project window with an empty project. The welcome view stays inside that window, so the menus remain available. Click **Add Images…** to choose your source images. Choose **File → New** for another empty project. Use **Open Existing Panorama…** in the welcome view or **File → Open…** to open an existing `.pw` project.
+PanoWizard starts in a normal project window with an empty project. The welcome view stays inside that window, so the menus remain available. Choose **Add Images…** for overlapping source photographs, or **Add Equirectangular Image…** for a finished panorama. Both choices are available in the welcome view and sidebar. Choose **File → New** for another empty project, or **File → Open…** to open an existing `.pw` project.
 
 For a finished project to explore, [download the examples](examples.html). Keep the entire example folder together and open its `panorama.pw`. To experiment, duplicate that whole folder first.
 
 ## Create a project from a finished panorama
 
-Choose **File → New from Panorama…** and select a full 360° equirectangular PNG or JPEG with a 2:1 aspect ratio, such as a finished panorama from a RICOH THETA X. The new project opens in **Preview**. Use **Retouch** to add patches or **Export** to create an image or publish the interactive panorama.
+Choose **File → New**, then **Add Equirectangular Image…**, and select a full 360° equirectangular PNG or JPEG with a 2:1 aspect ratio. The image is imported into that project and opens in **Preview**. The source-image and stitching controls are hidden for this workflow. Use **Retouch** to add patches or **Export** to create an image or publish the interactive panorama.
 
-Save the project as a `.pw` to keep the imported image and any edits together. JPEG imports are stored internally as PNG without another JPEG compression step. The project can be reopened after the original image is moved.
+Save the project as a `.pw` to keep the imported image and any edits together. The project can be reopened after the original image is moved. JPEG imports are stored as PNG inside the project.
 
 ## Open recent projects
 

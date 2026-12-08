@@ -28,7 +28,7 @@ Save the editable project with **File → Save** (Command-S) to keep your change
 
 Choose **File → New** for an empty project.
 
-![An empty PanoWizard window with Add Images and Open Existing Panorama](Images/Examples/welcome.jpg)
+![An empty PanoWizard project window](Images/Examples/welcome.jpg)
 
 1. Click **Add Images…** and select all nine JPEGs in a copy of the A folder. Do not select `panorama.pw`.
 2. Click **Create Panorama** below the source images in the sidebar, or choose **Panorama → Create**.

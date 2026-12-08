@@ -193,8 +193,12 @@ struct PanoProjectDocument: FileDocument, Equatable {
             )
         ]
 
+        // Keep existing folder grants for the sibling HTML copy, independently
+        // of the app-wide export preference. This never grants new access.
+        let htmlDirectories = directoryURL.map { [$0] } ?? []
         let bookmarks = SourceFileAccess.shared.bookmarks(
-            for: project.images.map(\.url), preserving: sourceAccessBookmarks
+            for: project.images.map(\.url) + htmlDirectories,
+            preserving: sourceAccessBookmarks
         )
         if !bookmarks.isEmpty {
             children["source-access.json"] = FileWrapper(regularFileWithContents:

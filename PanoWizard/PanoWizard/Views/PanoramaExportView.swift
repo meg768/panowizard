@@ -41,6 +41,9 @@ struct PanoramaExportView: View {
     @AppStorage("PanoWizard.HTMLExport.jpegQuality")
     private var htmlJPEGQuality = 0.82
 
+    @AppStorage("PanoWizard.HTMLExport.saveWithProject")
+    private var savePanoramaWithProject = false
+
     @AppStorage(HTMLNavigationPreferences.invertDragDirection)
     private var invertDragDirection = false
     @AppStorage(HTMLNavigationPreferences.invertScrollZoom)
@@ -119,10 +122,7 @@ struct PanoramaExportView: View {
                     Toggle("Scroll down to zoom in", isOn: $invertScrollZoom)
                         .toggleStyle(.switch)
 
-                    Toggle("Save panorama with project", isOn: Binding(
-                        get: { model.project.savePanoramaWithProject == true },
-                        set: { model.project.savePanoramaWithProject = $0 }
-                    ))
+                    Toggle("Save panorama with project", isOn: $savePanoramaWithProject)
                     .toggleStyle(.switch)
                     .help("Save an HTML copy next to the project, replacing any existing copy.")
 

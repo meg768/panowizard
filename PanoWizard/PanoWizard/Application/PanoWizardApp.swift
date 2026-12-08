@@ -399,8 +399,6 @@ struct PanoWizardApp: App {
                 }
             }
             SourceMaskMenuCommands()
-            ImagesMenuCommands()
-            PanoramaMenuCommands()
             ImageNavigationMenuCommands()
         }
     }
@@ -472,13 +470,8 @@ private struct ImagesMenuCommands: Commands {
 private struct ProjectDocumentMenuCommands: Commands {
     @FocusedValue(\.projectDocumentCommandActions)
     private var actions
-    @Environment(\.newDocument) private var newDocument
 
     var body: some Commands {
-        CommandGroup(after: .newItem) {
-            Button("New from Panorama…", action: importPanorama)
-        }
-
         CommandGroup(replacing: .saveItem) {
             Menu("Open Recent") {
                 Button("No Recent Documents") {}.disabled(true)
@@ -514,26 +507,7 @@ private struct ProjectDocumentMenuCommands: Commands {
         }
     }
 
-    private func importPanorama() {
-        let panel = NSOpenPanel()
-        panel.title = "New from Panorama"
-        panel.prompt = "Import"
-        panel.allowedContentTypes = [.png, .jpeg]
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
 
-        Task {
-            do {
-                let document = try await Task.detached(priority: .userInitiated) {
-                    try PanoProjectDocument(importingPanoramaAt: url)
-                }.value
-                newDocument(document)
-            } catch {
-                NSApp.presentError(error)
-            }
-        }
-    }
 }
 
 private struct PanoramaMenuCommands: Commands {
@@ -877,15 +851,14 @@ private struct ProjectDocumentView: View {
     private func writeWorkingDocument(to url: URL) -> Bool {
         var snapshot = workingDocument
         let htmlURL = url.deletingPathExtension().appendingPathExtension("html")
-        let saveHTML = snapshot.project.savePanoramaWithProject == true
+        let saveHTML = UserDefaults.standard.bool(forKey: "PanoWizard.HTMLExport.saveWithProject")
             && model?.canExportHTML == true
         var projectWasSaved = false
         do {
             if saveHTML, !authorizeHTMLDirectory(htmlURL.deletingLastPathComponent()) {
                 return false
             }
-            let accessURLs = snapshot.project.images.map(\.url)
-                + (snapshot.project.savePanoramaWithProject == true ? [htmlURL] : [])
+            let accessURLs = snapshot.project.images.map(\.url) + [htmlURL]
             snapshot.sourceAccessBookmarks = SourceFileAccess.shared.bookmarks(
                 for: accessURLs, preserving: snapshot.sourceAccessBookmarks
             )

@@ -1,6 +1,6 @@
 # PanoWizard — Current Project Context
 
-Last reviewed: 2026-12-07.
+Last reviewed: 2026-12-08.
 
 This file contains current decisions, working conventions and unresolved issues.
 Earlier investigations, build logs and superseded decisions remain in Git history.
@@ -18,7 +18,10 @@ This is also saved in the global AGENTS.md instructions.
 ## Project and architecture
 
 - Repository: https://github.com/meg768/panowizard; normal branch: `main`.
-- Local checkout: `/Users/magnus/GitHub/panowizard`.
+- Local checkout: `/Users/magnus/Documents/GitHub/panowizard` (2026-12-02).
+- Magnus chose local `~/Documents/GitHub` for working repositories because NAS
+  storage was too slow. Use the local checkout; old NAS copies are not the
+  working source. This checkout was cloned from GitHub main (`e4adab4`).
 - Native macOS app: SwiftUI/AppKit, Swift 6, Xcode 26.5, macOS 26.5 minimum.
 - Xcode project: `PanoWizard/PanoWizard.xcodeproj`; shared scheme: `PanoWizard`.
 - Bundle ID: `se.egelberg.panowizard`; developer team: `52A6FA9VB5`.
@@ -81,12 +84,15 @@ Generate Build Metadata phase produces local timestamp build IDs (`YYYYMMDDHHmm`
 and the About timestamp without editing tracked source files. Minute resolution
 means consecutive distribution builds need distinct build minutes.
 
-Last verified local installation (2026-12-07): **1.5 (202612072057)** with
-JPEG panorama import, including the existing HTML sidecar changes. Release build,
-installed-bundle equality and deep/strict signature verification passed. Native
-File → New from Panorama accepted a JPEG and opened its rendered Preview.
-Previous app: `~/Library/Developer/Xcode/PanoWizardBackups/2026-12-07-205909-jpeg/PanoWizard.app`.
-Quit the app before restoring its complete backup as `/Applications/PanoWizard.app`.
+Last verified local installation (2026-12-08): **1.5 (202612082153)**, built
+from the local checkout with the unified New workflow. Signed Release build,
+installed/built bundle equality and deep/strict signature verification passed.
+Native UI verified both import buttons, multi-photo selection, hiding the
+alternative after adding sources, JPEG panorama import into Preview without
+Images controls, and rejection of non-2:1 input. A disposable imported project
+was saved with embedded PNG data and its HTML copy. No full stitch/AI/publish
+regression was run.
+Previous installed app: `~/Library/Developer/Xcode/PanoWizardBackups/2026-12-08-215118-start-flow/PanoWizard.app`.
 
 Last recorded Apple status, verified 2026-11-16, not a live status check:
 
@@ -106,13 +112,15 @@ Last recorded Apple status, verified 2026-11-16, not a live status check:
   original photographs into the package or alter them during experiments.
 - The package stores masks, the full panorama, ordered retouch patches,
   adjustments and view/export metadata. Preserve these on Save As/reopen.
-- 2026-12-07: File → New from Panorama accepts exact 2:1 equirectangular PNG
-  and JPEG images. JPEG imports are decoded and stored as real PNG inside the
-  package; existing PNG bytes are preserved. Both use the existing
-  retouch/preview/export pipeline without sources. Signed Release build passed;
-  focused checks passed for JPG/JPEG conversion, unchanged PNG bytes, dimensions
-  and sampled pixels, save/reopen without the original, HTML export, and rejection
-  of corrupt/non-2:1 JPEGs. Magnus reported the change tested on 2026-12-07.
+- 2026-12-08 (Magnus): File → New is the single project entry point. Empty
+  projects offer Add Images… and Add Equirectangular Image… in the welcome view
+  and sidebar. The latter imports an exact 2:1 PNG/JPEG into the same project,
+  marks it as an imported panorama and opens Preview. JPEG is stored as PNG.
+  The Images section is hidden for imported panoramas; the equirectangular
+  choice is hidden once source photos have been added. File → New from Panorama
+  and the welcome view's Open Existing Panorama are removed; use File → Open.
+  This reuses the existing format-10 importedPanorama flag and processing tools.
+  Signed Release build and focused native UI checks passed (see installation).
   Camera-original THETA X images remain to be tried.
 - `source-access.json` is optional, project-specific app-scoped bookmark data.
   Restore access before source reads; retain active security scopes as needed.
@@ -219,23 +227,18 @@ Overlay is absent from the sidebar. Evidence: work/pre-overlay-restore-20261120/
 
 Publishing/export:
 
-- 2026-12-02: Per-project **Save panorama with project** is opt-in (older
-  projects default off). On explicit Save/Save As/save before closing, create
-  or overwrite `<project-name>.html` beside the `.pw` without replacement
-  confirmation, using current HTML size, JPEG quality and navigation settings.
-  Help: "Save an HTML copy next to the project, replacing any existing copy."
-  Manual Save and Publish keep their replacement confirmations. Sandbox access
-  to the containing folder may require a one-time folder grant, retained with
-  this project's access bookmarks. Project format remains 10.
-  Release 1.5 (202612022155) built and installed on MacBook Air; bundle equality
-  and deep/strict signature verification passed. Manual disposable-project check:
-  old project opens with option off; enable and Save creates self-contained HTML,
-  persists the flag and Save again proceeds without replacement confirmation.
-  The folder grant appeared once. Source checkout is currently on Mac mini at
-  `/Users/Shared/NAS/Skräp/GitHub/panowizard`; the former NAS/GitHub path is stale.
-  Remote signing failed with errSecInternalComponent; the successful signed build
-  used the identical source staged locally. Previous local app is preserved at
-  `~/Library/Developer/Xcode/PanoWizardBackups/2026-12-02-2153/PanoWizard.app`.
+- 2026-12-02 (Magnus correction): **Save panorama with project** is a global
+  app preference (`PanoWizard.HTMLExport.saveWithProject`), default off. It
+  applies to every open and future project and persists across app launches.
+  It is not stored in `.pw`; the temporary per-project field is ignored on read
+  and omitted on save. Explicit Save/Save As/save before closing creates or
+  replaces `<project-name>.html` beside the `.pw` without an overwrite prompt,
+  using the HTML size, JPEG quality and navigation settings. Export finishes
+  before saving returns, including during app termination. Help: "Save an HTML
+  copy next to the project, replacing any existing copy." Manual Save and
+  Publish retain their overwrite prompts. Sandbox access to each folder may
+  require one initial grant; existing grants remain with the project's access
+  bookmarks independently of the global switch. Project format remains 10.
 
 - Self-contained HTML supports full native results using tiled WebGL textures;
   size and JPEG quality are independent choices. Original size is the default.
