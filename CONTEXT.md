@@ -53,9 +53,13 @@ Release 1.6 (Magnus, 2026-12-24): approved verification, check-in and upload,
 then explicitly approved App Review submission. Submitted macOS 1.6
 (202612242114) at 22:15 Stockholm time; App Store Connect confirmed
 "1 Item Submitted" and "Waiting for Review". Submission ID:
-`b9ad4e4b-c923-44b3-b4f9-55d7e0923284`. Manual release remains selected,
-so approval does not automatically publish the version.
-Next step: await Apple's review decision; Magnus decides when to release.
+`b9ad4e4b-c923-44b3-b4f9-55d7e0923284`. Magnus then explicitly requested
+automatic publication upon approval. Changed to "Automatically release this
+version" and saved on 2026-12-24 at 22:21 Stockholm time. Reloading confirmed
+automatic release selected, manual release off, no scheduled date, and release
+to all users immediately. Status remains Waiting for Review; Apple will
+automatically publish after approval. This supersedes the earlier manual-release
+decision; no further publication approval is required for this version.
 App Review: `https://appstoreconnect.apple.com/apps/6819353008/distribution/reviewsubmissions/details/b9ad4e4b-c923-44b3-b4f9-55d7e0923284`.
 App Store Connect confirms published 1.5 (202611161921);
 the historical archive record identifies source commit `bbe4c92`. Version 1.6
@@ -73,8 +77,8 @@ Archive 1.6 (202612242114), at
 deep/strict signature, arm64, sandbox and quarantine checks. Native archive-app
 JPEG import and project/HTML save passed; the original JPEG hash is unchanged.
 Gesture checks also passed against its generated HTML. App Store Connect 1.6
-has updated description, release notes, review instructions and manual release
-selected; current review status is recorded above.
+has updated description, release notes and review instructions; current review
+status and release setting are recorded above.
 A Mac Installer Distribution certificate was created with Magnus's explicit
 approval. After Magnus approved macOS keychain access, Organizer validation
 succeeded with the same eleven missing OpenCV dSYM warnings as earlier releases.
