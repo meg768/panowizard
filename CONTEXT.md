@@ -69,9 +69,18 @@ Gesture checks also passed against its generated HTML. App Store Connect 1.6
 is Prepare for Submission with updated description, release notes, review
 instructions and manual release selected. Not submitted to App Review.
 A Mac Installer Distribution certificate was created with Magnus's explicit
-approval. Organizer validation is waiting for productbuild's macOS keychain
-authorization; user action was requested because computer use blocks SecurityAgent.
-No successful validation or upload has yet been confirmed.
+approval. After Magnus approved macOS keychain access, Organizer validation
+succeeded with the same eleven missing OpenCV dSYM warnings as earlier releases.
+Organizer confirmed upload of 1.6 (202612242114) to Apple on 2026-12-24 at 21:25
+Stockholm time, with the same eleven OpenCV dSYM warnings. App Store Connect
+finished processing the build. Export compliance was saved consistently with
+the existing SFTP release: standard encryption outside Apple's OS, no France
+distribution. Package pins and SFTP implementation are unchanged from 1.5.
+TestFlight shows Ready to Submit. Build 202612242114 is selected and saved in
+the 1.6 version record; reloading confirmed Prepare for Submission, the selected
+build and manual release. Add for Review was not clicked. Do not submit to App
+Review without separate approval. Before review, physical iPhone verification
+and refreshing screenshots affected by the changed UI remain outstanding.
 
 Use the native Xcode project and shared scheme. Build products and DerivedData
 must be outside iCloud. The old repository `Build` symlink may contain stale
