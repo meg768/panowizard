@@ -49,13 +49,20 @@ Source map:
 
 ## Build, installation and distribution
 
-Release 1.6 preparation (Magnus, 2026-12-24): approved verification, check-in
-and upload to App Store Connect. Do not submit to App Review until Magnus gives
-separate approval. App Store Connect confirms published 1.5 (202611161921);
+Release 1.6 (Magnus, 2026-12-24): approved verification, check-in and upload,
+then explicitly approved App Review submission. Submitted macOS 1.6
+(202612242114) at 22:15 Stockholm time; App Store Connect confirmed
+"1 Item Submitted" and "Waiting for Review". Submission ID:
+`b9ad4e4b-c923-44b3-b4f9-55d7e0923284`. Manual release remains selected,
+so approval does not automatically publish the version.
+Next step: await Apple's review decision; Magnus decides when to release.
+App Review: `https://appstoreconnect.apple.com/apps/6819353008/distribution/reviewsubmissions/details/b9ad4e4b-c923-44b3-b4f9-55d7e0923284`.
+App Store Connect confirms published 1.5 (202611161921);
 the historical archive record identifies source commit `bbe4c92`. Version 1.6
 includes the previously uncommitted Finder import, source-folder save defaults,
 always-on HTML sidecar and HTML touch handling. Release notes: `docs/releases/1.6.md`.
-Physical iPhone verification remains pending; known A/B seam limitations remain.
+Magnus confirmed iPhone pinch zoom works after the Tunaparken re-export on
+2026-12-24. Known A/B seam limitations remain.
 Release verification on 2026-12-24: 31 focused Debug tests passed across project
 format/import and Little Planet suites; existing HTML gesture checks passed.
 An initial Release test attempt stopped because that configuration does not
@@ -66,8 +73,8 @@ Archive 1.6 (202612242114), at
 deep/strict signature, arm64, sandbox and quarantine checks. Native archive-app
 JPEG import and project/HTML save passed; the original JPEG hash is unchanged.
 Gesture checks also passed against its generated HTML. App Store Connect 1.6
-is Prepare for Submission with updated description, release notes, review
-instructions and manual release selected. Not submitted to App Review.
+has updated description, release notes, review instructions and manual release
+selected; current review status is recorded above.
 A Mac Installer Distribution certificate was created with Magnus's explicit
 approval. After Magnus approved macOS keychain access, Organizer validation
 succeeded with the same eleven missing OpenCV dSYM warnings as earlier releases.
@@ -76,11 +83,49 @@ Stockholm time, with the same eleven OpenCV dSYM warnings. App Store Connect
 finished processing the build. Export compliance was saved consistently with
 the existing SFTP release: standard encryption outside Apple's OS, no France
 distribution. Package pins and SFTP implementation are unchanged from 1.5.
-TestFlight shows Ready to Submit. Build 202612242114 is selected and saved in
-the 1.6 version record; reloading confirmed Prepare for Submission, the selected
-build and manual release. Add for Review was not clicked. Do not submit to App
-Review without separate approval. Before review, physical iPhone verification
-and refreshing screenshots affected by the changed UI remain outstanding.
+Before submission, TestFlight showed Ready to Submit. Build 202612242114 is selected and saved in
+the 1.6 version record; reloading initially confirmed Prepare for Submission,
+the selected build and manual release. On 2026-12-24 Magnus approved refreshing the
+App Store screenshots for 1.6. Five actual, unedited screenshots from archived
+1.6 (202612242114), each 2880 × 1800, replaced the older six-image set in the
+English (U.S.) Mac version draft. Final order: Preview/Adjustments, Source Masks,
+Retouch, Little Planet, Export. Reloading confirmed all five new filenames in
+that order, the selected build, Prepare for Submission and manual release.
+Old images remain in Apple's Asset Library, but are no longer in the 1.6 set.
+Local screenshot originals:
+`~/Documents/Codex/2026-12-24/ve/outputs/app-store-1.6/`.
+No images were generated or edited to imitate the UI. Magnus accepted these
+five screenshots before authorizing review submission.
+2026-12-24 iPhone follow-up: Magnus reports jumping/jerky two-finger zoom at
+`https://panorama.egelberg.se/2004/november/tunaparken.html`. HTTP/source inspection
+confirms older HTML (Last-Modified 2026-11-02), using one shared drag pointer and
+no `touchPointers`/pinch handling. This test does not validate the 1.6 viewer.
+The original project is `iCloud/Mina filer/Panorama/2004/Tunaparken/panorama.pw`.
+No viewer code or published panorama was changed during this diagnosis.
+Magnus then approved re-exporting and replacing that exact Tunaparken URL,
+explicitly without a backup. PanoWizard 1.6 (202612242114) exported the saved
+panorama through a separate working project at `work/tunaparken-1.6/`; the
+original project was not saved over. The existing start view and adjustments
+were retained. Replaced only `/var/www/html/panorama/2004/november/tunaparken.html`
+on verified host pi-apache. Public HTTP download matches the new export byte
+for byte (SHA-256 `80fea80bfd935d6dcb9a9cd95bf6b150b99f221de4bc864b94d54c6e5d6851a6`),
+and the gesture checks passed against that download. No old HTML backup was
+created. Magnus tested the updated page on iPhone and confirmed "Nu funkar det!"
+on 2026-12-24. No further viewer code change was needed for this case. Review
+submission was still pending at this stage; later approval is recorded above.
+2026-12-24: Magnus approved upgrading all old HTML panorama viewers, without
+backups, then clarified the scope to `panorama.egelberg.se` only. Verified its
+Apache DocumentRoot is `/var/www/html/panorama` (no symlinks). It contains 50
+panoramas plus the gallery index: 49 older viewers were upgraded, Tunaparken
+was already current. Copied the 1.6 interaction block from the verified export;
+four oldest files retain their existing renderer with the readiness guard
+adapted to that renderer. All bytes outside the interaction block, saved views,
+navigation settings, gallery index and 50 JPEG thumbnails were verified
+unchanged. All 50 control blocks passed syntax/gesture checks, and public HTTPS
+range requests verified the exact new control block for every panorama. No
+backups, app source changes, builds, commits or App Review submission were made
+during the server upgrade.
+Audit metadata and checks: `work/html-viewer-upgrade-20261224/`.
 
 Use the native Xcode project and shared scheme. Build products and DerivedData
 must be outside iCloud. The old repository `Build` symlink may contain stale
@@ -124,7 +169,9 @@ keeps view direction fixed during pinch and resumes one-finger rotation without
 a jump. Native Save generated the new HTML; Safari on Mac rendered it and
 scroll zoom worked. Focused Node event tests passed against source and actual
 export; these are synthetic gesture tests, not an iPhone browser test. Physical
-iPhone verification remains pending. Evidence: `work/html-touch-zoom-20261210/`.
+iPhone verification was pending then; Magnus confirmed it on 2026-12-24 after
+re-exporting Tunaparken (see current release record).
+Evidence: `work/html-touch-zoom-20261210/`.
 Previous 2307 app: `~/Library/Developer/Xcode/PanoWizardBackups/20261210-003155-html-touch-zoom/PanoWizard.app`.
 Earlier follow-up: HTML is always saved with an available panorama; the opt-in
 toggle and separate HTML Save… button are removed. Native UI verified Save,
@@ -347,8 +394,9 @@ Publishing/export:
   PanoramaExporter now tracks touch pointers, uses their distance for FOV,
   handles finger handoff/cancellation and suppresses duplicate Safari gesture
   zoom while touch pointers are active. Mouse/wheel/desktop gesture behavior
-  remains covered by the focused tests. Physical iPhone behavior is unverified;
-  regenerate and republish existing HTML before retesting there.
+  remains covered by the focused tests. Magnus confirmed working iPhone pinch
+  zoom on the re-exported Tunaparken page on 2026-12-24. Existing HTML embeds its
+  own viewer code and must be regenerated/republished to receive this change.
 - Publish uses one Filename field accepting relative subfolders and adds `.html`
   if omitted. Destination metadata lives in the project, with normal dirty/Save
   behavior; connections and credentials remain local.
