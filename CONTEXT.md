@@ -60,6 +60,18 @@ Release verification on 2026-12-24: 31 focused Debug tests passed across project
 format/import and Little Planet suites; existing HTML gesture checks passed.
 An initial Release test attempt stopped because that configuration does not
 enable `@testable`; no product change was made for it. Evidence: `work/release-1.6/`.
+Release source is `5efe2ea`, pushed with tag `2026-12-24-21-12`.
+Archive 1.6 (202612242114), at
+`~/Library/Developer/Xcode/Archives/2026-12-24/PanoWizard-1.6.xcarchive`, passed
+deep/strict signature, arm64, sandbox and quarantine checks. Native archive-app
+JPEG import and project/HTML save passed; the original JPEG hash is unchanged.
+Gesture checks also passed against its generated HTML. App Store Connect 1.6
+is Prepare for Submission with updated description, release notes, review
+instructions and manual release selected. Not submitted to App Review.
+A Mac Installer Distribution certificate was created with Magnus's explicit
+approval. Organizer validation is waiting for productbuild's macOS keychain
+authorization; user action was requested because computer use blocks SecurityAgent.
+No successful validation or upload has yet been confirmed.
 
 Use the native Xcode project and shared scheme. Build products and DerivedData
 must be outside iCloud. The old repository `Build` symlink may contain stale
