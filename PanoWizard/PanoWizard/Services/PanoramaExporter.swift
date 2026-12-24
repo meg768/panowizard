@@ -264,8 +264,9 @@ struct FilePanoramaExporter: PanoramaExporting {
         initialFOV=\(initialViewpoint.verticalFieldOfViewDegrees)*PI/180;
         const dragDirection=\(dragDirection),scrollDirection=\(scrollDirection);
         const supportsGestureZoom="ongesturestart" in window;
+        const touchPointers=new Map();
         let y=initialYaw,p=initialPitch,f=initialFOV,last=null,gestureFOV=f,
-        wheelZoom=null,wheelZoomTimer=null;
+        wheelZoom=null,wheelZoomTimer=null,pinch=null;
         function resize(){const d=devicePixelRatio||1,w=innerWidth*d,h=innerHeight*d;
         if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}}
         function draw(){resize();if(!panoramaLoaded)return;gl.uniform1f(gl.getUniformLocation(program,"yaw"),y);
@@ -284,12 +285,29 @@ struct FilePanoramaExporter: PanoramaExporting {
         function eventAnchor(e){const r=canvas.getBoundingClientRect();return[
         Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(r.width,1))),
         Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(r.height,1)))]}
-        canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);last=e});
-        canvas.addEventListener("pointermove",e=>{if(!last)return;
+        function resetTouchGesture(){const touches=[...touchPointers.values()];
+        last=touches.length===1?touches[0]:null;
+        pinch=touches.length===2?{distance:Math.max(1,Math.hypot(
+        touches[1].clientX-touches[0].clientX,touches[1].clientY-touches[0].clientY)),fov:f}:null}
+        canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);
+        if(e.pointerType==="touch"){touchPointers.set(e.pointerId,e);resetTouchGesture()}
+        else if(!touchPointers.size)last=e});
+        canvas.addEventListener("pointermove",e=>{
+        if(e.pointerType==="touch"){
+        if(!touchPointers.has(e.pointerId))return;touchPointers.set(e.pointerId,e);
+        if(pinch){const touches=[...touchPointers.values()],distance=Math.max(1,Math.hypot(
+        touches[1].clientX-touches[0].clientX,touches[1].clientY-touches[0].clientY));
+        setFOV(pinch.fov*180/PI*pinch.distance/distance);return}
+        }else if(touchPointers.size)return;
+        if(!last||last.pointerId!==e.pointerId)return;
         y-=(e.clientX-last.clientX)*.005*dragDirection;p=Math.max(-PI/2+.001,
         Math.min(PI/2-.001,p-(e.clientY-last.clientY)*.005*dragDirection));last=e;draw()});
-        canvas.addEventListener("pointerup",()=>last=null);
-        canvas.addEventListener("pointercancel",()=>last=null);
+        function endPointer(e){if(touchPointers.delete(e.pointerId))resetTouchGesture();
+        else if(last&&last.pointerId===e.pointerId)last=null}
+        canvas.addEventListener("pointerup",endPointer);
+        canvas.addEventListener("pointercancel",endPointer);
+        canvas.addEventListener("lostpointercapture",endPointer);
+        addEventListener("blur",()=>{touchPointers.clear();pinch=null;last=null});
         function endWheelZoom(){wheelZoom=null;if(wheelZoomTimer)clearTimeout(wheelZoomTimer);wheelZoomTimer=null}
         canvas.addEventListener("wheel",e=>{e.preventDefault();const a=eventAnchor(e);
         if(e.ctrlKey){if(supportsGestureZoom)return;endWheelZoom();
@@ -300,8 +318,10 @@ struct FilePanoramaExporter: PanoramaExporting {
         wheelZoom.a[1],wheelZoom.fixed);if(wheelZoomTimer)clearTimeout(wheelZoomTimer);
         wheelZoomTimer=setTimeout(endWheelZoom,120)}
         },{passive:false});
-        canvas.addEventListener("gesturestart",e=>{e.preventDefault();gestureFOV=f},{passive:false});
+        canvas.addEventListener("gesturestart",e=>{e.preventDefault();
+        if(!touchPointers.size)gestureFOV=f},{passive:false});
         canvas.addEventListener("gesturechange",e=>{e.preventDefault();
+        if(touchPointers.size)return;
         const a=eventAnchor(e);setFOV(gestureFOV*180/PI/e.scale,a[0],a[1])},{passive:false});
         addEventListener("keydown",e=>{if(e.metaKey&&(e.key==="+"||e.key==="=")){
         e.preventDefault();return setFOV(f*180/PI-10)}else if(e.metaKey&&e.key==="-"){

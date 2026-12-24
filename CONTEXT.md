@@ -1,6 +1,6 @@
 # PanoWizard — Current Project Context
 
-Last reviewed: 2026-12-08.
+Last reviewed: 2026-12-24.
 
 This file contains current decisions, working conventions and unresolved issues.
 Earlier investigations, build logs and superseded decisions remain in Git history.
@@ -49,6 +49,18 @@ Source map:
 
 ## Build, installation and distribution
 
+Release 1.6 preparation (Magnus, 2026-12-24): approved verification, check-in
+and upload to App Store Connect. Do not submit to App Review until Magnus gives
+separate approval. App Store Connect confirms published 1.5 (202611161921);
+the historical archive record identifies source commit `bbe4c92`. Version 1.6
+includes the previously uncommitted Finder import, source-folder save defaults,
+always-on HTML sidecar and HTML touch handling. Release notes: `docs/releases/1.6.md`.
+Physical iPhone verification remains pending; known A/B seam limitations remain.
+Release verification on 2026-12-24: 31 focused Debug tests passed across project
+format/import and Little Planet suites; existing HTML gesture checks passed.
+An initial Release test attempt stopped because that configuration does not
+enable `@testable`; no product change was made for it. Evidence: `work/release-1.6/`.
+
 Use the native Xcode project and shared scheme. Build products and DerivedData
 must be outside iCloud. The old repository `Build` symlink may contain stale
 products; it is not the authoritative output location. Standard Xcode product
@@ -84,7 +96,44 @@ Generate Build Metadata phase produces local timestamp build IDs (`YYYYMMDDHHmm`
 and the About timestamp without editing tracked source files. Minute resolution
 means consecutive distribution builds need distinct build minutes.
 
-Last verified local installation (2026-12-08): **1.5 (202612082153)**, built
+Last verified local installation (2026-12-10): **1.5 (202612100029)**.
+Signed Release build, installed/built equality and deep/strict signatures passed.
+Latest follow-up: exported HTML tracks two touch pointers for pinch zoom,
+keeps view direction fixed during pinch and resumes one-finger rotation without
+a jump. Native Save generated the new HTML; Safari on Mac rendered it and
+scroll zoom worked. Focused Node event tests passed against source and actual
+export; these are synthetic gesture tests, not an iPhone browser test. Physical
+iPhone verification remains pending. Evidence: `work/html-touch-zoom-20261210/`.
+Previous 2307 app: `~/Library/Developer/Xcode/PanoWizardBackups/20261210-003155-html-touch-zoom/PanoWizard.app`.
+Earlier follow-up: HTML is always saved with an available panorama; the opt-in
+toggle and separate HTML Save… button are removed. Native UI verified Save,
+Save As, replacement without another prompt (HTML mtime changed), and saving
+a project without panorama without attempting HTML export. Evidence:
+`work/always-save-html-20261209/`; the previous 2249 app is backed up at
+`~/Library/Developer/Xcode/PanoWizardBackups/20261209-230813-always-save-html/PanoWizard.app`.
+Finder Open With lists PanoWizard for JPEG/PNG. Native UI verified a 2:1 JPEG
+opened from Finder, PNG import, a clear non-2:1 rejection, separate `.pw` saving
+with HTML sidecar, and reopening the saved project with its visible panorama.
+Original test JPEG/PNG hashes stayed unchanged. Evidence: `work/open-with-20261209/`.
+Pre-change app: `~/Library/Developer/Xcode/PanoWizardBackups/20261209-224006-open-with/PanoWizard.app`.
+Follow-up verified first Command-S defaults to the imported image's directory
+and basename for Finder/Open and Add Equirectangular Image. Two distinct source
+folders each received their `.pw` project and HTML sidecar without navigating
+the Save panel. Original JPEG hashes were unchanged. This source-directory hint
+is transient; saved projects continue using their project directory.
+Evidence: `work/import-save-directory-20261209/`; prior 2242 app is backed up at
+`~/Library/Developer/Xcode/PanoWizardBackups/20261209-225018-import-save-directory/PanoWizard.app`.
+
+Previous baseline installation (2026-12-08): **1.5 (202612082236)**.
+The green-mask blending experiment was reverted after a Trial B regression.
+Signed Release build, installed/built equality and deep/strict signature checks
+passed. Fresh B renders with identical inputs confirmed a softer transition
+around the hand without the experiment; the edge is not completely invisible.
+The experimental app is preserved under
+`~/Library/Developer/Xcode/PanoWizardBackups/2026-12-08-223650-rollback-green-trial/PanoWizard.app`.
+The unified New workflow and all checked-in changes remain in the installed app.
+
+Previous workflow verification (2026-12-08): **1.5 (202612082153)**, built
 from the local checkout with the unified New workflow. Signed Release build,
 installed/built bundle equality and deep/strict signature verification passed.
 Native UI verified both import buttons, multi-photo selection, hiding the
@@ -121,7 +170,20 @@ Last recorded Apple status, verified 2026-11-16, not a live status check:
   and the welcome view's Open Existing Panorama are removed; use File → Open.
   This reuses the existing format-10 importedPanorama flag and processing tools.
   Signed Release build and focused native UI checks passed (see installation).
-  Camera-original THETA X images remain to be tried.
+  Magnus reported successful THETA X JPEG import on 2026-12-09, including 11K
+  (11008 × 5504). USB/Image Capture and download from RICOH360 Cloud both work
+  in his workflow; camera uploads via home Wi-Fi or iPhone Personal Hotspot.
+- 2026-12-09 (approved and verified): Finder Open With → PanoWizard accepts
+  JPEG/PNG using the same exact 2:1 check as Add Equirectangular Image. File →
+  Open also accepts these images. Import opens an unsaved project in Preview
+  with source/stitch controls hidden and filename-derived title. Saving writes
+  `.pw`, never the source image; readable image types are explicitly excluded
+  from writable document types, and the system document detaches its image URL.
+  Register images as alternate Viewer types; preserve the default image app.
+  Finder matches file type, so non-2:1 images also show the menu entry but are
+  rejected with the required ratio and actual dimensions. Format remains 10.
+  First Save/Save As defaults to the imported image's directory and basename
+  (Magnus, 2026-12-09), including import through Add Equirectangular Image.
 - `source-access.json` is optional, project-specific app-scoped bookmark data.
   Restore access before source reads; retain active security scopes as needed.
 - Recover inaccessible sources through a native folder Grant Access panel,
@@ -209,6 +271,23 @@ the existing patch's active instruction when editing. Default prompts are unchan
 Signed Release build/install verified; native UI checked on a disposable A copy,
 including editing/reset. No live AI generation was needed. Help text is updated.
 
+Workflow direction (Magnus, 2026-12-09): his ordered panorama camera produces a
+complete 2:1 equirectangular image. Intended flow: import that camera image →
+retouch if needed → publish; source-photo stitching is unnecessary for that flow.
+Do not let perfection of Trial A/B drive further mask work. Keep those cases as
+known limitations; nadir-mask investigation and the proposed traffic-light
+Exclude/Prefer/Include scheme are deferred, not solved or approved for coding.
+Magnus was satisfied with an OpenAI retouch preview removing the tripod from
+Trial A's tabletop; this is a practical alternative, not a general engine fix.
+In another panorama he appended "The entrance is overexposed. Please fix" to
+the default instruction and masked the whole entrance. The result looked very
+good to him, but visibly changed architecture, removed a person and invented
+outside detail. Treat it as generative reconstruction, not recovered highlights.
+Code inspection confirmed only the editable Instruction is sent as the prompt;
+there are no extra hidden preservation instructions. The default replacement
+prompt asks to fill a missing area while also preserving geometry. Exposure-only
+wording was discussed, but no prompt or code change was authorized or made.
+
 Overlay rollback (Magnus, 2026-11-20): restore `pre-overlay` (`ed197fa`), which
 is already HEAD/main. All Overlay code changes are preserved in Git stash
 `eb0e7be841b51bc9c6c0525c93da4a115c5d27d5` ("Overlay work before restoring
@@ -227,21 +306,28 @@ Overlay is absent from the sidebar. Evidence: work/pre-overlay-restore-20261120/
 
 Publishing/export:
 
-- 2026-12-02 (Magnus correction): **Save panorama with project** is a global
-  app preference (`PanoWizard.HTMLExport.saveWithProject`), default off. It
-  applies to every open and future project and persists across app launches.
-  It is not stored in `.pw`; the temporary per-project field is ignored on read
-  and omitted on save. Explicit Save/Save As/save before closing creates or
-  replaces `<project-name>.html` beside the `.pw` without an overwrite prompt,
-  using the HTML size, JPEG quality and navigation settings. Export finishes
-  before saving returns, including during app termination. Help: "Save an HTML
-  copy next to the project, replacing any existing copy." Manual Save and
-  Publish retain their overwrite prompts. Sandbox access to each folder may
-  require one initial grant; existing grants remain with the project's access
-  bookmarks independently of the global switch. Project format remains 10.
+- 2026-12-09 (Magnus, supersedes the 2026-12-02 opt-in preference): always
+  create or replace `<project-name>.html` beside the `.pw` when saving a project
+  with an available panorama. Save/Save As/save before closing all use the same
+  synchronous path, HTML size, JPEG quality, navigation, patches and adjustments.
+  Remove the Save panorama with project toggle and the separate HTML Save…
+  button; the retired global preference is ignored. Publish remains available
+  with its normal overwrite prompt. Automatic HTML replaces existing files
+  without an overwrite prompt. A folder may need one initial sandbox grant;
+  preserve grants in project access bookmarks. A project without a panorama
+  still saves normally without HTML. Report HTML export failure separately if
+  the `.pw` was saved successfully. Project format remains 10.
 
 - Self-contained HTML supports full native results using tiled WebGL textures;
   size and JPEG quality are independent choices. Original size is the default.
+- 2026-12-10: Magnus reports zoom/pinch working on Mac but failing on iPhone.
+  Magnus approved fixing the exported HTML. The old shared drag pointer lacked
+  two-finger distance tracking; a focused event test reproduced failure to zoom.
+  PanoramaExporter now tracks touch pointers, uses their distance for FOV,
+  handles finger handoff/cancellation and suppresses duplicate Safari gesture
+  zoom while touch pointers are active. Mouse/wheel/desktop gesture behavior
+  remains covered by the focused tests. Physical iPhone behavior is unverified;
+  regenerate and republish existing HTML before retesting there.
 - Publish uses one Filename field accepting relative subfolders and adds `.html`
   if omitted. Destination metadata lives in the project, with normal dirty/Save
   behavior; connections and credentials remain local.
@@ -292,6 +378,55 @@ filtering and gain clamp. Geometry/masks were unchanged. Night A completed at
 8500 × 4250; B's 8504 × 4252 engine output matched its pre-change reference with
 zero changed pixels/max channel difference 0. This verified exposure robustness,
 not defect-free geometry. Reproduction harness/rasters: `work/exposure-fix-20261117/`.
+
+## Open issue: Trial A tabletop/tripod ghosting — 2026-12-08
+
+This is **not** `panos/A` or the night-roof case. User project:
+`~/Library/Mobile Documents/com~apple~CloudDocs/Mina filer/Panorama/Trial/A/panorama.pw`.
+Six Nikon D70 JPEG sources; green masks on images 5 and 6. Source 6 contains
+clean tabletop under its green mask, but tripod-shaped ghosts remain in Preview.
+A fresh native-app stitch of a whole-folder copy, retaining the masks, reproduced
+the ghosts at 100% coverage; original project/photos were left untouched.
+Saved reproduction: ignored `work/trial-A-shadow-20261208/A-copy/`.
+
+Code inspection: `graphCutLabels` applies protected-mask ownership, but
+`centerWeightedComposite` mixes all valid sources and subsequent tonal blending
+can reintroduce tripod ghosts. Magnus approved an experiment ("Prova"): use the
+narrow owned composite in green areas and fade outside. It removed A's tripod
+contours at 100% coverage but emphasized source 6's brighter tabletop/reflection.
+It also worsened Trial B's hand/background boundary, so it was reverted from both
+source and installed app on 2026-12-08. A remains unresolved; do not reinstate
+this experiment as a general fix. Geometry/cache/radiometry were unchanged.
+Latest user state (2026-12-08, after the above experiment): source 6 now has
+red Exclude everywhere except a central clean-tabletop patch. Verified stored
+alpha is 1 outside and 0 in the unpainted center; the exclusion is read correctly.
+There is no green mask on source 6; the remaining green mask is on source 4's
+mouse/hand area. Do not analyze this state as the earlier green-on-5/6 snapshot.
+Excluding the rest of the nadir only permits the central patch; it does not force
+replacement of valid tripod pixels in ring views. The seam-mask setup suppresses
+Repair/automatic-nadir ownership unless protected, while retaining gap filling.
+Original project and source files were only read during this check.
+
+Baseline A: `work/trial-A-shadow-20261208/before.png`; trial A result is in
+`work/trial-A-shadow-20261208/A-copy/`. Trial source is preserved in
+`work/trial-B-hand-20261208/PanoramaBridge-green-trial.cpp`.
+
+## Regression case: Trial B hand/background transition — 2026-12-08
+
+User project: same Trial folder as A, under `B/panorama.pw`. Ten Nikon D80 PNG
+sources, image 2 disabled. Green masks on images 4 (arm/hand) and 9 (person),
+red masks on disabled image 2 and enabled image 7. Do not confuse with `panos/B`.
+A fresh native render with the green experiment matched the user's saved result
+byte-for-byte, including the cutout-like background around the outstretched hand.
+A fresh render without it, using identical photos/masks/enabled states, produced
+a softer transition. Both have 99.44% coverage and 208,198 uncovered pixels.
+The remaining hand boundary is still visible; this is not a complete mask fix.
+
+The experiment is reverted; the app is left showing only the B-copy result for
+comparison. Original project, sources and masks were verified unchanged.
+Ignored evidence: `work/trial-B-hand-20261208/` contains `with-green-trial.png`,
+`without-green-trial.png`, `user-result.png`, and `B-copy/`. Any future A fix must
+also preserve or improve B's transition. No new algorithm was attempted here.
 
 ## Open issue: night A zenith/roof seams — 2026-11-19
 

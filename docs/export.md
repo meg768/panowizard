@@ -5,7 +5,8 @@ Open **Export** and choose:
 - **Save JPEG…** for a compact panorama image.
 - **Save PNG…** for a lossless panorama image.
 - **Save PSD…** for a layered panorama in Photoshop format.
-- **Save…** for a self-contained interactive 360° viewer.
+
+Saving the project with **File → Save** (⌘S) also creates or replaces a self-contained interactive HTML viewer next to the `.pw` project whenever a panorama is available. There is no separate HTML Save button or opt-in setting. Existing HTML with the same project basename is replaced without an overwrite prompt.
 
 ![Current export options](Images/Examples/a-export.jpg)
 
@@ -34,23 +35,23 @@ HTML embeds a JPEG image. Choose **Size** in the Interactive Panorama section:
 
 Smaller panoramas are not enlarged. The app remembers the Interactive Panorama size for future exports and publishing, across projects and app restarts. **JPEG Quality** offers **Normal** (82%, default), **High** (92%), and **Maximum** (98%). Higher quality produces larger files. The HTML size and quality choices are independent of the Panorama Image settings; the full-resolution panorama in your project is preserved.
 
-Before **Save…**, use **Drag to turn the camera** to make dragging turn the viewing direction, or **Scroll down to zoom in** to choose downward scrolling for zooming in. Pinch zoom keeps its normal direction. Both switches are off by default. Both choices are saved globally for future exports, not in the project. The exported viewer uses your chosen directions.
+Before saving the project, use **Drag to turn the camera** to make dragging turn the viewing direction, or **Scroll down to zoom in** to choose downward scrolling for zooming in. Pinch zoom keeps its normal direction. Both switches are off by default. Both choices are saved globally for future exports, not in the project. The exported viewer uses your chosen directions.
 
-The HTML file includes the panorama and opens in a browser with WebGL 2 support, without extra image files. It starts at the direction and zoom chosen in Preview. Drag to look around and scroll or pinch to zoom. Saving HTML does not publish it online. The viewer divides the exported image into texture tiles for display, preserving the selected resolution even when the whole image is wider than a single GPU texture. Large panoramas also produce larger HTML files and use more browser memory.
+The HTML file includes the panorama and opens in a browser with WebGL 2 support, without extra image files. It starts at the direction and zoom chosen in Preview. Drag to look around and scroll or pinch to zoom. On touchscreens, drag with one finger to look around and pinch with two fingers to zoom. Saving HTML does not publish it online. The viewer divides the exported image into texture tiles for display, preserving the selected resolution even when the whole image is wider than a single GPU texture. Large panoramas also produce larger HTML files and use more browser memory.
 
-Enabled patches and global adjustments are included in exports. Save the `.pw` project separately if you want to continue editing.
+Enabled patches and global adjustments are included in exports. Project Save, Save As, and saving before closing all update the HTML alongside the editable `.pw` project. macOS may request access to the project folder once to allow writing the sibling HTML file. Projects without a panorama can be saved without an HTML file.
 
 ## Publish to your own server
 
-Choose **Publish…** beside **Save…** to upload the same interactive viewer using SFTP. Enter the hostname, port (normally 22), username, password, existing **Remote Directory**, and optional **Public Base URL**. Hostname also accepts a pasted HTTP or HTTPS address. These fields are always visible and are remembered automatically when you click **Publish**; there is no separate save step. **Close** discards edits made since the last Publish. One connection is saved locally, including the password, without Keychain encryption.
+Choose **Publish…** in Interactive Panorama to upload the same interactive viewer using SFTP. Enter the hostname, port (normally 22), username, password, existing **Remote Directory**, and optional **Public Base URL**. Hostname also accepts a pasted HTTP or HTTPS address. These fields are always visible and are remembered automatically when you click **Publish**; there is no separate save step. **Close** discards edits made since the last Publish. One connection is saved locally, including the password, without Keychain encryption.
 
 **Filename** accepts a name such as `panorama` or a relative path such as `2019/Toscana/panorama`. PanoWizard adds `.html` when the extension is omitted and uses the project name if the field is empty. A name by itself publishes directly inside Remote Directory. Missing subfolders are created automatically. Enter a name after the last slash and use a destination inside Remote Directory without `.` or `..` components. The account needs permission to create folders and write files.
 
 PanoWizard stores the publication destination in the project when you click Publish. Save the `.pw` project normally to keep it with the project, including when copying it to another Mac. Previously remembered local values are transferred into the project when you first open the Publish dialog. Verify the server's SSH public key on the first connection before trusting it. A changed key stops publishing. Keep the dialog open until **Uploaded successfully.** appears. If you provide a **Public Base URL**, the message includes a clickable link to the uploaded panorama. Set it to the website folder corresponding to Remote Directory. PanoWizard adds the destination with URL-encoded components, including spaces and Swedish characters. The link opens in your default browser.
 
-The HTML size, quality, navigation, patches and adjustments follow the existing export settings. **Save…** continues to save a local file.
+The HTML size, quality, navigation, patches and adjustments follow the same settings as the local HTML created when saving the project.
 
-Publishing always creates and uploads both the interactive HTML and a matching JPEG thumbnail. Publish renders the exported interactive viewer at its saved initial camera and field of view into a 640 × 360 perspective JPEG (quality 80). The JPEG uses the HTML basename and is uploaded to the same directory. A companion JPG is used automatically by Panorama Browser after refresh. There is no thumbnail setting. Local HTML, JPEG and PNG saving are unchanged.
+Publishing always creates and uploads both the interactive HTML and a matching JPEG thumbnail. Publish renders the exported interactive viewer at its saved initial camera and field of view into a 640 × 360 perspective JPEG (quality 80). The JPEG uses the HTML basename and is uploaded to the same directory. A companion JPG is used automatically by Panorama Browser after refresh. There is no thumbnail setting.
 
 If the HTML file already exists, PanoWizard asks once before uploading. Choose **Replace** to publish both files or **Cancel** to leave the destination as it is. An existing JPEG thumbnail is replaced automatically when publishing proceeds. JPEG data is uploaded under a temporary hidden name and renamed after the transfer completes. PanoWizard preserves an existing JPEG during replacement and restores it if the final rename fails. **Uploaded successfully.** appears after both files have been published. If HTML succeeds and JPEG publishing fails, the dialog reports the partial result. Rendering uses built-in macOS WebKit and the actual exported HTML, including adjustments.
 

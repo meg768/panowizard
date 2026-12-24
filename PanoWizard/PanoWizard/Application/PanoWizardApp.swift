@@ -549,6 +549,7 @@ private struct ProjectDocumentView: View {
     @State private var model: AppModel?
     @State private var savedDocument: PanoProjectDocument
     @State private var saveURL: URL?
+    @State private var importedImageDirectoryURL: URL?
     @State private var projectWindow: NSWindow?
     @State private var saveError: String?
     @State private var saveErrorTitle = "Could Not Save"
@@ -559,7 +560,13 @@ private struct ProjectDocumentView: View {
 
     init(document: Binding<PanoProjectDocument>, documentURL: URL?) {
         var initialDocument = document.wrappedValue
-        if let documentURL {
+        let isImageImport = documentURL != nil
+            && documentURL?.pathExtension.lowercased() != "pw"
+            && initialDocument.project.importedPanorama == true
+        if isImageImport, let documentURL {
+            initialDocument.project.title = documentURL.deletingPathExtension().lastPathComponent
+        }
+        if let documentURL, !isImageImport {
             initialDocument.sourceAccessBookmarks = SourceFileAccess.shared.restore(
                 initialDocument.sourceAccessBookmarks
             )
@@ -575,9 +582,11 @@ private struct ProjectDocumentView: View {
             }
         }
         _sourceAccessBookmarks = State(initialValue: initialDocument.sourceAccessBookmarks)
-        _needsSourceResolution = State(initialValue: documentURL != nil)
+        _needsSourceResolution = State(initialValue: documentURL != nil && !isImageImport)
         _savedDocument = State(initialValue: initialDocument)
-        _saveURL = State(initialValue: documentURL)
+        _saveURL = State(initialValue: isImageImport ? nil : documentURL)
+        _importedImageDirectoryURL = State(initialValue:
+            isImageImport ? documentURL?.deletingLastPathComponent() : nil)
         // Source access must be ready before model initialization rebuilds retouch data.
         _model = State(initialValue: nil)
     }
@@ -591,6 +600,7 @@ private struct ProjectDocumentView: View {
                         .deletingPathExtension()
                         .lastPathComponent,
                     projectDirectoryURL: saveURL?.deletingLastPathComponent()
+                        ?? importedImageDirectoryURL
                         ?? model.sourceDirectoryURL
                 )
             } else {
@@ -840,19 +850,20 @@ private struct ProjectDocumentView: View {
         panel.title = "Save Panorama"
         panel.prompt = "Save"
         panel.directoryURL = saveURL?.deletingLastPathComponent()
+            ?? importedImageDirectoryURL
             ?? model?.sourceDirectoryURL
+        let projectTitle = model?.project.title ?? savedDocument.project.title
         panel.nameFieldStringValue = saveURL?
             .deletingPathExtension()
             .lastPathComponent
-            ?? (savedDocument.project.title == "Untitled Panorama" ? "Untitled" : savedDocument.project.title)
+            ?? (projectTitle == "Untitled Panorama" ? "Untitled" : projectTitle)
         return panel
     }
 
     private func writeWorkingDocument(to url: URL) -> Bool {
         var snapshot = workingDocument
         let htmlURL = url.deletingPathExtension().appendingPathExtension("html")
-        let saveHTML = UserDefaults.standard.bool(forKey: "PanoWizard.HTMLExport.saveWithProject")
-            && model?.canExportHTML == true
+        let saveHTML = model?.currentPanoramaURL != nil
         var projectWasSaved = false
         do {
             if saveHTML, !authorizeHTMLDirectory(htmlURL.deletingLastPathComponent()) {
@@ -966,6 +977,16 @@ private struct ProjectDocumentView: View {
 
     private func updateWindowState() {
         guard let projectWindow else { return }
+        // An opened JPEG/PNG becomes a new project; never save over its source.
+        if saveURL == nil, savedDocument.project.importedPanorama == true,
+           let systemDocument = projectWindow.windowController?.document as? NSDocument,
+           let sourceURL = systemDocument.fileURL,
+           sourceURL.pathExtension.lowercased() != "pw" {
+            systemDocument.fileURL = nil
+            systemDocument.fileType = UTType.panoWizardProject.identifier
+            systemDocument.fileModificationDate = nil
+            projectWindow.representedURL = nil
+        }
         if saveURL == nil, savedDocument.project.title != "Untitled Panorama" {
             projectWindow.title = savedDocument.project.title
         }

@@ -11,6 +11,10 @@ extension UTType {
 
 struct PanoProjectDocument: FileDocument, Equatable {
     static var readableContentTypes: [UTType] {
+        [.panoWizardProject, .jpeg, .png]
+    }
+
+    static var writableContentTypes: [UTType] {
         [.panoWizardProject]
     }
 
@@ -46,13 +50,29 @@ struct PanoProjectDocument: FileDocument, Equatable {
     }
 
     init(configuration: ReadConfiguration) throws {
-        try self.init(fileWrapper: configuration.file, projectURL: nil)
+        if configuration.contentType.conforms(to: .jpeg)
+            || configuration.contentType.conforms(to: .png) {
+            guard let data = configuration.file.regularFileContents else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            try self.init(importingPanoramaData: data,
+                          title: configuration.file.preferredFilename.map {
+                              URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent
+                          } ?? "Untitled Panorama")
+        } else {
+            try self.init(fileWrapper: configuration.file, projectURL: nil)
+        }
     }
 
     init(importingPanoramaAt url: URL) throws {
         let accessed = url.startAccessingSecurityScopedResource()
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
         let data = try Data(contentsOf: url)
+        try self.init(importingPanoramaData: data,
+                      title: url.deletingPathExtension().lastPathComponent)
+    }
+
+    private init(importingPanoramaData data: Data, title: String) throws {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let imageType = CGImageSourceGetType(source) as String?,
               [UTType.png.identifier, UTType.jpeg.identifier].contains(imageType),
@@ -68,7 +88,7 @@ struct PanoProjectDocument: FileDocument, Equatable {
             throw CocoaError(.fileReadUnknown, userInfo: [
                 NSLocalizedDescriptionKey: "Choose an equirectangular PNG or JPEG with a 2:1 aspect ratio.",
                 NSLocalizedRecoverySuggestionErrorKey:
-                    "The selected image is \(image.width) × \(image.height) pixels."
+                    "Choose a PNG or JPEG with a 2:1 aspect ratio. The selected image is \(image.width) × \(image.height) pixels."
             ])
         }
         let panoramaData: Data
@@ -89,7 +109,7 @@ struct PanoProjectDocument: FileDocument, Equatable {
         }
         self.init(
             project: PanoProject(
-                title: url.deletingPathExtension().lastPathComponent,
+                title: title,
                 importedPanorama: true
             ),
             panoramaData: panoramaData
@@ -172,7 +192,12 @@ struct PanoProjectDocument: FileDocument, Equatable {
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        try packageFileWrapper()
+        guard configuration.contentType == .panoWizardProject else {
+            throw CocoaError(.fileWriteUnknown, userInfo: [
+                NSLocalizedDescriptionKey: "Save the imported panorama as a PanoWizard project (.pw)."
+            ])
+        }
+        return try packageFileWrapper()
     }
 
     func packageFileWrapper(relativeTo directoryURL: URL? = nil) throws

@@ -59,6 +59,7 @@ final class AppModel {
     var isImporterPresented = false
     var importsEquirectangularImage = false
     var panoramaImportError: String?
+    private var importedPanoramaDirectoryURL: URL?
     var skippedFileCount = 0
     var stitchedResultURL: URL?
     var retouchedPanoramaURL: URL?
@@ -158,7 +159,9 @@ final class AppModel {
     }
 
     var panorama: PanoramaSet? { project.images.isEmpty ? nil : project.panorama }
-    var sourceDirectoryURL: URL? { project.images.first?.url.deletingLastPathComponent() }
+    var sourceDirectoryURL: URL? {
+        project.images.first?.url.deletingLastPathComponent() ?? importedPanoramaDirectoryURL
+    }
     var currentPanoramaURL: URL? { retouchedPanoramaURL ?? stitchedResultURL }
     var panoramaAdjustments: PanoramaAdjustments { project.panoramaAdjustments }
 
@@ -241,6 +244,7 @@ final class AppModel {
                     throw CocoaError(.fileWriteUnknown)
                 }
                 project = document.project
+                importedPanoramaDirectoryURL = url.deletingLastPathComponent()
                 stitchedResultURL = restoredURL
                 panoramaRevision += 1
                 selection = .panorama

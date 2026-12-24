@@ -41,9 +41,6 @@ struct PanoramaExportView: View {
     @AppStorage("PanoWizard.HTMLExport.jpegQuality")
     private var htmlJPEGQuality = 0.82
 
-    @AppStorage("PanoWizard.HTMLExport.saveWithProject")
-    private var savePanoramaWithProject = false
-
     @AppStorage(HTMLNavigationPreferences.invertDragDirection)
     private var invertDragDirection = false
     @AppStorage(HTMLNavigationPreferences.invertScrollZoom)
@@ -100,7 +97,8 @@ struct PanoramaExportView: View {
                 Section("Interactive Panorama") {
                     Text(
                         "A self-contained HTML file that opens in a modern "
-                            + "web browser without any additional files."
+                            + "web browser without any additional files. "
+                            + "Saved next to the project whenever you save the project."
                     )
                     .foregroundStyle(.secondary)
 
@@ -122,38 +120,14 @@ struct PanoramaExportView: View {
                     Toggle("Scroll down to zoom in", isOn: $invertScrollZoom)
                         .toggleStyle(.switch)
 
-                    Toggle("Save panorama with project", isOn: $savePanoramaWithProject)
-                    .toggleStyle(.switch)
-                    .help("Save an HTML copy next to the project, replacing any existing copy.")
-
-                    HStack(spacing: 8) {
-                        Button {
-                            controller.exportHTML(
-                                model: model,
-                                projectName: projectName,
-                                projectDirectoryURL: projectDirectoryURL,
-                                viewpoint: model.panoramaViewpoint,
-                                size: htmlSize,
-                                jpegQuality: htmlJPEGQuality
-                            )
-                        } label: {
-                            Label(
-                                "Save…",
-                                systemImage: "square.and.arrow.down"
-                            )
-                        }
-                        .buttonStyle(WorkspaceToolbarPillStyle())
-                        .disabled(!model.canExportHTML)
-
-                        Button { showingPublish = true } label: {
-                            Label("Publish…", systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(WorkspaceToolbarPillStyle())
-                        .disabled(!model.canExportHTML || controller.isExporting)
-                        .sheet(isPresented: $showingPublish) {
-                            PanoramaPublishView(model: model, projectName: projectName,
-                                                size: htmlSize, jpegQuality: htmlJPEGQuality)
-                        }
+                    Button { showingPublish = true } label: {
+                        Label("Publish…", systemImage: "square.and.arrow.up")
+                    }
+                    .buttonStyle(WorkspaceToolbarPillStyle())
+                    .disabled(!model.canExportHTML || controller.isExporting)
+                    .sheet(isPresented: $showingPublish) {
+                        PanoramaPublishView(model: model, projectName: projectName,
+                                            size: htmlSize, jpegQuality: htmlJPEGQuality)
                     }
                 }
 
@@ -223,35 +197,6 @@ extension PanoramaExportController {
         )
         return candidate.flatMap { $0.isEmpty ? nil : $0 }
             ?? projectTitle
-    }
-
-    func exportHTML(
-        model: AppModel,
-        projectName: String?,
-        projectDirectoryURL: URL?,
-        viewpoint: PanoramaViewpoint,
-        size: HTMLPanoramaSize,
-        jpegQuality: Double
-    ) {
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.html]
-        panel.canCreateDirectories = true
-        panel.isExtensionHidden = false
-        panel.directoryURL = projectDirectoryURL
-        let name = defaultName(
-            projectName: projectName,
-            projectTitle: model.project.title
-        )
-        panel.nameFieldStringValue = "\(name).html"
-        panel.title = "Export Interactive Panorama"
-        panel.prompt = "Export"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        model.exportHTML(
-            to: url,
-            initialViewpoint: viewpoint,
-            size: size,
-            jpegQuality: jpegQuality
-        )
     }
 
     func exportImage(
