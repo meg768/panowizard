@@ -59,6 +59,7 @@ struct PanoProject: Codable, Equatable, Sendable {
     var publishFilename: String?
     var littlePlanetSettings: LittlePlanetSettings?
     let importedPanorama: Bool?
+    var captureDate: Date?
 
     init(
         formatVersion: Int = Self.currentFormatVersion,
@@ -73,7 +74,8 @@ struct PanoProject: Codable, Equatable, Sendable {
         publishPath: String? = nil,
         publishFilename: String? = nil,
         littlePlanetSettings: LittlePlanetSettings? = nil,
-        importedPanorama: Bool? = nil
+        importedPanorama: Bool? = nil,
+        captureDate: Date? = nil
     ) {
         self.formatVersion = formatVersion
         self.id = id
@@ -88,6 +90,7 @@ struct PanoProject: Codable, Equatable, Sendable {
         self.publishFilename = publishFilename
         self.littlePlanetSettings = littlePlanetSettings
         self.importedPanorama = importedPanorama
+        self.captureDate = captureDate.map(Self.secondPrecision)
     }
 
     var panorama: PanoramaSet {

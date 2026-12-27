@@ -84,11 +84,11 @@ struct SFTPConnection: Codable, Equatable, Sendable {
     static func subdirectories(_ path: String) throws -> [String] {
         guard !path.hasPrefix("/"), !path.contains("\\"),
               !path.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
-            throw PublishError.message("Filename must be relative to Remote Directory. For example, enter 2019/Toscana/panorama.html.")
+            throw PublishError.message("Folder must be relative to Remote Directory. For example, enter 2026/12.")
         }
         let components = path.split(separator: "/").map(String.init)
         guard !components.contains(".."), !components.contains(".") else {
-            throw PublishError.message("Filename cannot contain . or .. path components.")
+            throw PublishError.message("Folder cannot contain . or .. path components.")
         }
         return components
     }
@@ -113,11 +113,32 @@ struct SFTPConnection: Codable, Equatable, Sendable {
         return (path, name + ".html")
     }
 
+    static func publishDestination(
+        folder: String, name: String, defaultFilename: String
+    ) throws -> (path: String, filename: String) {
+        guard !name.contains("/"), !name.contains("\\") else {
+            throw PublishError.message("Enter the filename in Name and any subfolders in Folder.")
+        }
+        let destination = try publishDestination(name, defaultFilename: defaultFilename)
+        let path = try subdirectories(folder.trimmingCharacters(in: .whitespaces))
+            .joined(separator: "/")
+        return (path, destination.filename)
+    }
+
     static func defaultFilename(_ title: String) -> String {
         let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
             .components(separatedBy: CharacterSet(charactersIn: "/\\").union(.controlCharacters))
             .joined(separator: "-")
         return (name.isEmpty ? "panorama" : name) + ".html"
+    }
+
+    static func suggestedPublishPath(captureDate: Date?) -> String {
+        guard let captureDate else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = "yyyy/MM"
+        return formatter.string(from: captureDate)
     }
 }
 

@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import Testing
 @testable import PanoWizard
 
@@ -377,6 +378,35 @@ struct PanoProjectTests {
         #expect(model.canExportHTML)
         #expect(!model.canAddSourceImages)
         #expect(!model.canStitch)
+        #expect(reopened.project.captureDate == nil)
+    }
+
+    @Test("Imported JPEG capture date survives PNG conversion, saving and removal of the original")
+    func importedCaptureDateRoundTrip() throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let input = directory.appending(path: "Camera Panorama.jpg")
+        let package = directory.appending(path: "Imported.pw")
+        let png = try RGBAImage(width: 16, height: 8).pngData()
+        let source = try #require(CGImageSourceCreateWithData(png as CFData, nil))
+        let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        let destination = try #require(CGImageDestinationCreateWithURL(
+            input as CFURL, "public.jpeg" as CFString, 1, nil
+        ))
+        CGImageDestinationAddImage(destination, image, [
+            kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: "2006:07:15 12:34:56"]
+        ] as CFDictionary)
+        #expect(CGImageDestinationFinalize(destination))
+
+        let document = try PanoProjectDocument(importingPanoramaAt: input)
+        #expect(SFTPConnection.suggestedPublishPath(captureDate: document.project.captureDate) == "2006/07")
+        try document.writeAtomically(to: package)
+        try FileManager.default.removeItem(at: input)
+        let reopened = try PanoProjectDocument(contentsOf: package)
+        #expect(reopened.project.captureDate == document.project.captureDate)
+        #expect(SFTPConnection.suggestedPublishPath(captureDate: reopened.project.captureDate) == "2006/07")
+        #expect(reopened.project.formatVersion == 10)
     }
 
     @Test("Panorama import rejects invalid PNGs and images that are not exactly 2:1")

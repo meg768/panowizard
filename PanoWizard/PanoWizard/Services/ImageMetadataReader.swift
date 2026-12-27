@@ -77,6 +77,13 @@ struct ImageMetadataReader: ImageMetadataReading {
         return value as? Double
     }
 
+    static func captureDate(from properties: [CFString: Any]) -> Date? {
+        captureDate(
+            exif: properties[kCGImagePropertyExifDictionary] as? [CFString: Any],
+            tiff: properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
+        )
+    }
+
     private static func captureDate(
         exif: [CFString: Any]?,
         tiff: [CFString: Any]?

@@ -6,6 +6,45 @@ import Citadel
 
 // Integration fixture: PanoWizard/TestSupport/sftp_server.py (development only).
 struct SFTPPublisherTests {
+    @Test("Separate Folder and Name fields keep nested paths and validate each input")
+    func separatePublishFields() throws {
+        let destination = try SFTPConnection.publishDestination(
+            folder: " 2006/07/Toscana/ ", name: "I poolen", defaultFilename: "panorama.html"
+        )
+        #expect(destination.path == "2006/07/Toscana")
+        #expect(destination.filename == "I poolen.html")
+        let root = try SFTPConnection.publishDestination(
+            folder: "", name: "photo.HTML", defaultFilename: "panorama.html"
+        )
+        #expect(root.path.isEmpty)
+        #expect(root.filename == "photo.HTML")
+        let fallback = try SFTPConnection.publishDestination(
+            folder: "2026/12", name: "  ", defaultFilename: "panorama.html"
+        )
+        #expect(fallback.path == "2026/12")
+        #expect(fallback.filename == "panorama.html")
+        for folder in ["/absolute", "../outside", "A/../B", "A\\B", "A\nB"] {
+            #expect(throws: PublishError.self) {
+                try SFTPConnection.publishDestination(folder: folder, name: "photo", defaultFilename: "panorama.html")
+            }
+        }
+        for name in ["A/photo", "A\\photo", "photo.jpg", ".", "..", "photo\n"] {
+            #expect(throws: PublishError.self) {
+                try SFTPConnection.publishDestination(folder: "2026/12", name: name, defaultFilename: "panorama.html")
+            }
+        }
+    }
+
+    @Test("Suggested publication folders use the photo's Gregorian year and numeric month")
+    func captureDateFolders() throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let july = try #require(calendar.date(from: DateComponents(year: 2006, month: 7, day: 15)))
+        let january = try #require(calendar.date(from: DateComponents(year: 2007, month: 1, day: 1)))
+        #expect(SFTPConnection.suggestedPublishPath(captureDate: july) == "2006/07")
+        #expect(SFTPConnection.suggestedPublishPath(captureDate: january) == "2007/01")
+        #expect(SFTPConnection.suggestedPublishPath(captureDate: nil).isEmpty)
+    }
+
     @Test("Connection setup persists one local configuration including credentials")
     func savedConnection() throws {
         let defaults = UserDefaults(suiteName: "SFTPPublisherTests-\(UUID())")!

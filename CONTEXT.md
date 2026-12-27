@@ -174,11 +174,17 @@ in `/Applications` by the cleanup. The two 1.6 build products in PanoWizardSFTP 
 the 1.6 archive above remain, as do the older 1.1 checkpoints. Source, projects
 and user settings were not changed. No other Mac was included in this cleanup.
 
-Current local installation (Magnus, 2026-12-27): **1.6 (202612242114)** in
-`/Applications/PanoWizard.app`, copied with `ditto` from the signed 1.6 archive
-above after explicit approval. The destination was absent. Verified complete
-bundle equality with the archive, installed version/build and deep/strict code
-signature, bundle ID `se.egelberg.panowizard`, team `52A6FA9VB5`.
+Current local installation (Magnus, 2026-12-27): **1.6 (202612272329)** in
+`/Applications/PanoWizard.app`, signed Release build with the capture-date
+publication suggestion and separate Folder/Name fields below. Verified bundle
+equality with the Release product and deep/strict signature.
+Previous installed archive build 202612242114 is
+preserved at `~/Library/Developer/Xcode/PanoWizardBackups/20261227-publish-date-2321/`.
+The preceding capture-date build 202612272321 is preserved in
+`~/Library/Developer/Xcode/PanoWizardBackups/20261227-publish-folder-name/`.
+Before restarting, preserved the open unsaved panorama as
+`~/Downloads/R0010054.pw` with its automatic HTML sidecar. The original JPEG was
+verified unchanged. The App Store archive/review build remains 202612242114.
 
 Historical local installation (2026-12-10): **1.5 (202612100029)**.
 Signed Release build, installed/built equality and deep/strict signatures passed.
@@ -392,6 +398,18 @@ Overlay is absent from the sidebar. Evidence: work/pre-overlay-restore-20261120/
 
 Publishing/export:
 
+- 2026-12-27 (Magnus, approved): new publication destinations suggest
+  `YYYY/MM/filename.html` from the imported panorama's EXIF/TIFF capture date or
+  the first available source-image capture date. Keep saved document/legacy
+  destinations and allow manual editing. With no capture date, suggest only the
+  filename; do not substitute today's date. Imported panoramas now retain an
+  optional `captureDate` in format 10, including across JPEG-to-PNG conversion
+  and project reopen. Older imports without this metadata require reimporting
+  the original image to obtain its date. No credentials or public URL defaults
+  were changed. Verified 29 focused project/SFTP tests, signed Release build,
+  and native dialog suggestion `2026/12/R0010054.html` from the original JPEG.
+  No live upload was performed. Evidence: `work/publish-date-20261227/`.
+
 - 2026-12-27 (Magnus, approved and verified on pi-apache): published panorama
   paths use `YYYY/MM` with place subfolders retained. Old month-name URLs redirect
   permanently, including thumbnails and `server.egelberg.se/panorama/` links.
@@ -424,9 +442,16 @@ Publishing/export:
   remains covered by the focused tests. Magnus confirmed working iPhone pinch
   zoom on the re-exported Tunaparken page on 2026-12-24. Existing HTML embeds its
   own viewer code and must be regenerated/republished to receive this change.
-- Publish uses one Filename field accepting relative subfolders and adds `.html`
-  if omitted. Destination metadata lives in the project, with normal dirty/Save
-  behavior; connections and credentials remain local.
+- 2026-12-27 (Magnus, supersedes the combined Filename field): Publish has
+  separate **Folder** and **Name** fields, e.g. `2026/12` and `R0010054.html`.
+  Folder is relative to Remote Directory; empty means its root. Name accepts no
+  folders and adds `.html` if omitted. Date suggestions populate Folder. Existing
+  project/legacy destinations, thumbnail pairing and overwrite behavior remain.
+  Verified nine focused SFTP tests, signed Release build and the installed
+  dialog after reopening `R0010054.pw`. A second unsaved copy was preserved as
+  `~/Downloads/R0010054-before-restart.pw` before restarting. No live upload.
+  Evidence: `work/publish-fields-20261227/`. Destination metadata lives in the
+  project with normal dirty/Save behavior; credentials remain local.
 - HTML plus its 640 × 360 JPEG thumbnail are mandatory for Publish. Ask once
   about replacing existing HTML; the corresponding JPEG follows that decision.
   Retain hidden staging, recovery and clear partial-failure reporting.

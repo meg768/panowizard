@@ -107,10 +107,13 @@ struct PanoProjectDocument: FileDocument, Equatable {
         } else {
             panoramaData = data
         }
+        let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+            as? [CFString: Any] ?? [:]
         self.init(
             project: PanoProject(
                 title: title,
-                importedPanorama: true
+                importedPanorama: true,
+                captureDate: ImageMetadataReader.captureDate(from: properties)
             ),
             panoramaData: panoramaData
         )
