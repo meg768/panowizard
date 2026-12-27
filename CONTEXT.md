@@ -1,6 +1,6 @@
 # PanoWizard — Current Project Context
 
-Last reviewed: 2026-12-24.
+Last reviewed: 2026-12-27.
 
 This file contains current decisions, working conventions and unresolved issues.
 Earlier investigations, build logs and superseded decisions remain in Git history.
@@ -166,7 +166,21 @@ Generate Build Metadata phase produces local timestamp build IDs (`YYYYMMDDHHmm`
 and the About timestamp without editing tracked source files. Minute resolution
 means consecutive distribution builds need distinct build minutes.
 
-Last verified local installation (2026-12-10): **1.5 (202612100029)**.
+Local cleanup (Magnus, 2026-12-27): moved all 18 identified local 1.5 app
+bundles to the macOS Trash, including `/Applications/PanoWizard.app`, 15
+installation backups and two older build copies. Verified original paths are
+absent and all Trash copies retain their version/build. No PanoWizard was left
+in `/Applications` by the cleanup. The two 1.6 build products in PanoWizardSFTP and
+the 1.6 archive above remain, as do the older 1.1 checkpoints. Source, projects
+and user settings were not changed. No other Mac was included in this cleanup.
+
+Current local installation (Magnus, 2026-12-27): **1.6 (202612242114)** in
+`/Applications/PanoWizard.app`, copied with `ditto` from the signed 1.6 archive
+above after explicit approval. The destination was absent. Verified complete
+bundle equality with the archive, installed version/build and deep/strict code
+signature, bundle ID `se.egelberg.panowizard`, team `52A6FA9VB5`.
+
+Historical local installation (2026-12-10): **1.5 (202612100029)**.
 Signed Release build, installed/built equality and deep/strict signatures passed.
 Latest follow-up: exported HTML tracks two touch pointers for pinch zoom,
 keeps view direction fixed during pinch and resumes one-finger rotation without
@@ -377,6 +391,15 @@ installation/signature/bundle equality and native project opening verified;
 Overlay is absent from the sidebar. Evidence: work/pre-overlay-restore-20261120/.
 
 Publishing/export:
+
+- 2026-12-27 (Magnus, approved and verified on pi-apache): published panorama
+  paths use `YYYY/MM` with place subfolders retained. Old month-name URLs redirect
+  permanently, including thumbnails and `server.egelberg.se/panorama/` links.
+  The server gallery displays Swedish month names; Sankt Gertrud remains directly
+  under `2011/` until its month is known. Removed empty `2005/lund` and `2026/12`.
+  Verified all 50 gallery entries, 302 HTTP checks and unchanged panorama content
+  after relocation. These are server changes; native app/exporter code was not
+  changed. Server configuration and recovery details: `/etc/apache2/CONTEXT.md`.
 
 - 2026-12-09 (Magnus, supersedes the 2026-12-02 opt-in preference): always
   create or replace `<project-name>.html` beside the `.pw` when saving a project
