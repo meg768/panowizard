@@ -48,6 +48,7 @@ final class AppModel {
     private let panoramaEngine: any PanoramaEngine
     private let exporter: any PanoramaExporting
     private let workingDirectory: URL
+    private let temporaryResults = TemporaryStitchResults()
     private var stitchTask: Task<Void, Never>?
     private var stitchOperationID = UUID()
     private var retouchRenderID = UUID()
@@ -61,7 +62,9 @@ final class AppModel {
     var panoramaImportError: String?
     private var importedPanoramaDirectoryURL: URL?
     var skippedFileCount = 0
-    var stitchedResultURL: URL?
+    var stitchedResultURL: URL? {
+        didSet { temporaryResults.url = stitchedResultURL }
+    }
     var retouchedPanoramaURL: URL?
     var panoramaViewpoint = PanoramaViewpoint()
     var retouchPatchURLs: [UUID: URL] = [:]
@@ -98,6 +101,7 @@ final class AppModel {
             directoryHint: .isDirectory
         )
         self.workingDirectory = workingDirectory
+        TemporaryPanoramaFiles.claimWorkingDirectory(workingDirectory)
         self.project = project
         self.importer = importer
         self.grouper = grouper
@@ -134,6 +138,15 @@ final class AppModel {
                 }
             }
         }
+    }
+
+    deinit {
+        // Results that stayed in the shared Results folder are not inside it.
+        TemporaryPanoramaFiles.removeTemporaryPanorama(
+            at: temporaryResults.url,
+            in: workingDirectory
+        )
+        TemporaryPanoramaFiles.releaseWorkingDirectory(workingDirectory)
     }
 
     static func live(
@@ -415,8 +428,24 @@ final class AppModel {
                         self.stitchStage = stage
                     }
                 }
-                guard stitchOperationID == operationID else { return }
-                stitchedResultURL = result.url
+                guard stitchOperationID == operationID else {
+                    TemporaryPanoramaFiles.removeTemporaryPanorama(
+                        at: result.url,
+                        in: workingDirectory
+                    )
+                    return
+                }
+                let previousResultURL = stitchedResultURL
+                stitchedResultURL = TemporaryPanoramaFiles.adoptStitchResult(
+                    result.url,
+                    into: workingDirectory
+                )
+                if previousResultURL != stitchedResultURL {
+                    TemporaryPanoramaFiles.removeTemporaryPanorama(
+                        at: previousResultURL,
+                        in: workingDirectory
+                    )
+                }
                 clearRetouchPatches()
                 project.setPanoramaAdjustments(.neutral)
                 lastStitchCoverage = result.coveragePercent
@@ -938,6 +967,10 @@ final class AppModel {
     }
 
     private func invalidatePanorama() {
+        TemporaryPanoramaFiles.removeTemporaryPanorama(
+            at: stitchedResultURL,
+            in: workingDirectory
+        )
         stitchedResultURL = nil
         clearRetouchPatches()
         project.setPanoramaAdjustments(.neutral)
@@ -961,5 +994,17 @@ final class AppModel {
             try data.write(to: url, options: .atomic)
             return url
         } catch { return nil }
+    }
+}
+
+/// Keeps the current stitch result URL readable from `AppModel.deinit`,
+/// which cannot access main actor-isolated state.
+private final class TemporaryStitchResults: @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedURL: URL?
+
+    var url: URL? {
+        get { lock.withLock { storedURL } }
+        set { lock.withLock { storedURL = newValue } }
     }
 }

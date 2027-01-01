@@ -223,6 +223,13 @@ private final class PanoWizardApplicationDelegate: NSObject, NSApplicationDelega
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSWindow.allowsAutomaticWindowTabbing = false
+        // Hosted tests share the app's temporary folder; leave it untouched.
+        let environment = ProcessInfo.processInfo.environment
+        if environment["XCTestBundlePath"] == nil,
+           environment["XCTestConfigurationFilePath"] == nil,
+           environment["XCTestSessionIdentifier"] == nil {
+            TemporaryPanoramaFiles.removeAbandonedFiles()
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
