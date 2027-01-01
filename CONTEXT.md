@@ -1,6 +1,6 @@
 # PanoWizard — Current Project Context
 
-Last reviewed: 2026-12-27.
+Last reviewed: 2026-12-28.
 
 This file contains current decisions, working conventions and unresolved issues.
 Earlier investigations, build logs and superseded decisions remain in Git history.
@@ -174,14 +174,17 @@ in `/Applications` by the cleanup. The two 1.6 build products in PanoWizardSFTP 
 the 1.6 archive above remain, as do the older 1.1 checkpoints. Source, projects
 and user settings were not changed. No other Mac was included in this cleanup.
 
-Current local installation (Magnus, 2026-12-27): **1.6 (202612272329)** in
+Current local installation (Magnus, 2026-12-28): **1.6 (202612280020)** in
 `/Applications/PanoWizard.app`, signed Release build with the capture-date
-publication suggestion and separate Folder/Name fields below. Verified bundle
+publication suggestion, separate Folder/Name fields and shared-ID migration fix
+below. Verified bundle
 equality with the Release product and deep/strict signature.
 Previous installed archive build 202612242114 is
 preserved at `~/Library/Developer/Xcode/PanoWizardBackups/20261227-publish-date-2321/`.
 The preceding capture-date build 202612272321 is preserved in
 `~/Library/Developer/Xcode/PanoWizardBackups/20261227-publish-folder-name/`.
+The preceding Folder/Name build 202612272329 is preserved in
+`~/Library/Developer/Xcode/PanoWizardBackups/20261228-project-publish-id-fix/`.
 Before restarting, preserved the open unsaved panorama as
 `~/Downloads/R0010054.pw` with its automatic HTML sidecar. The original JPEG was
 verified unchanged. The App Store archive/review build remains 202612242114.
@@ -398,10 +401,24 @@ Overlay is absent from the sidebar. Evidence: work/pre-overlay-restore-20261120/
 
 Publishing/export:
 
+- 2026-12-28 (Magnus, approved; reproduced in the app and project files):
+  Snickarboa and Tunaparken share an existing project UUID. Legacy local
+  publication preferences keyed only by UUID had copied Tunaparken's destination
+  into Snickarboa. Removed automatic legacy destination lookup and migration;
+  opening Publish now reads only that document's saved target or suggests a
+  target from its own name/date, without mutating the document. Preserve explicit
+  document targets, including the root folder. Corrected only Snickarboa's saved
+  target to `2009/03/snickarboa.html`; its disk location under `2008/Snickarboa`
+  was retained. Backups: `~/Library/Developer/PanoWizardCheckpoints/20261228-publish-destination-fix/`.
+  Verified unchanged other project data and Tunaparken, 31 focused project/SFTP
+  tests (including shared-ID collision regression), signed Release build, and
+  native reopened Publish fields. No live upload. Evidence:
+  `work/publish-id-fix-20261228/`.
+
 - 2026-12-27 (Magnus, approved): new publication destinations suggest
   `YYYY/MM/filename.html` from the imported panorama's EXIF/TIFF capture date or
-  the first available source-image capture date. Keep saved document/legacy
-  destinations and allow manual editing. With no capture date, suggest only the
+  the first available source-image capture date. Keep destinations saved in the
+  document and allow manual editing. With no capture date, suggest only the
   filename; do not substitute today's date. Imported panoramas now retain an
   optional `captureDate` in format 10, including across JPEG-to-PNG conversion
   and project reopen. Older imports without this metadata require reimporting
@@ -446,7 +463,7 @@ Publishing/export:
   separate **Folder** and **Name** fields, e.g. `2026/12` and `R0010054.html`.
   Folder is relative to Remote Directory; empty means its root. Name accepts no
   folders and adds `.html` if omitted. Date suggestions populate Folder. Existing
-  project/legacy destinations, thumbnail pairing and overwrite behavior remain.
+  project destinations, thumbnail pairing and overwrite behavior remain.
   Verified nine focused SFTP tests, signed Release build and the installed
   dialog after reopening `R0010054.pw`. A second unsaved copy was preserved as
   `~/Downloads/R0010054-before-restart.pw` before restarting. No live upload.

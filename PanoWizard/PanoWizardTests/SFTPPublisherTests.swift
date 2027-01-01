@@ -6,6 +6,31 @@ import Citadel
 
 // Integration fixture: PanoWizard/TestSupport/sftp_server.py (development only).
 struct SFTPPublisherTests {
+    @Test("Projects sharing an ID ignore legacy publication preferences and keep their own saved destinations")
+    func collidingProjectIDs() throws {
+        let id = UUID()
+        let defaults = UserDefaults.standard
+        let pathKey = "sftpPublishPath.\(id)"
+        let nameKey = "sftpPublishFilename.\(id)"
+        defaults.set("2004", forKey: pathKey)
+        defaults.set("tunaparken.html", forKey: nameKey)
+        defer { defaults.removeObject(forKey: pathKey); defaults.removeObject(forKey: nameKey) }
+        let date = try #require(Calendar(identifier: .gregorian).date(from:
+            DateComponents(year: 2009, month: 3, day: 14)))
+        let workshop = PanoProject(id: id, title: "Snickarboa", captureDate: date)
+        let suggested = SFTPConnection.initialPublishDestination(project: workshop, projectName: "snickarboa")
+        #expect(suggested.path == "2009/03")
+        #expect(suggested.filename == "snickarboa.html")
+        let park = PanoProject(id: id, publishPath: "2004", publishFilename: "tunaparken.html")
+        let saved = SFTPConnection.initialPublishDestination(project: park, projectName: "panorama")
+        #expect(saved.path == "2004")
+        #expect(saved.filename == "tunaparken.html")
+        let explicitRoot = PanoProject(id: id, publishPath: "", publishFilename: "custom.html", captureDate: date)
+        let root = SFTPConnection.initialPublishDestination(project: explicitRoot, projectName: "panorama")
+        #expect(root.path.isEmpty)
+        #expect(root.filename == "custom.html")
+    }
+
     @Test("Separate Folder and Name fields keep nested paths and validate each input")
     func separatePublishFields() throws {
         let destination = try SFTPConnection.publishDestination(

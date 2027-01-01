@@ -132,6 +132,16 @@ struct SFTPConnection: Codable, Equatable, Sendable {
         return (name.isEmpty ? "panorama" : name) + ".html"
     }
 
+    static func initialPublishDestination(
+        project: PanoProject, projectName: String?
+    ) -> (path: String, filename: String) {
+        let filename = project.publishFilename ?? defaultFilename(projectName ?? project.title)
+        let hasSavedDestination = project.publishFilename != nil || project.publishPath != nil
+        let date = project.captureDate ?? project.images.compactMap(\.captureDate).first
+        let path = project.publishPath ?? (hasSavedDestination ? "" : suggestedPublishPath(captureDate: date))
+        return (path, filename)
+    }
+
     static func suggestedPublishPath(captureDate: Date?) -> String {
         guard let captureDate else { return "" }
         let formatter = DateFormatter()

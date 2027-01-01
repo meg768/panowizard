@@ -7,7 +7,6 @@ struct PanoramaPublishView: View {
     let size: HTMLPanoramaSize
     let jpegQuality: Double
     private let defaultFilename: String
-    private let legacyDestination: (path: String, filename: String)?
     @State private var connection = SFTPConnection.load()
     @State private var folder: String
     @State private var filename: String
@@ -22,25 +21,11 @@ struct PanoramaPublishView: View {
         self.size = size
         self.jpegQuality = jpegQuality
         let project = model.project
-        let defaults = UserDefaults.standard
-        let legacyFilename = defaults.string(forKey: "sftpPublishFilename.\(project.id)")
-        let legacyPath = defaults.string(forKey: "sftpPublishPath.\(project.id)")
         let defaultFilename = SFTPConnection.defaultFilename(projectName ?? project.title)
-        let name = project.publishFilename ?? legacyFilename ?? defaultFilename
-        let hasSavedDestination = project.publishFilename != nil || project.publishPath != nil
-            || legacyFilename != nil || legacyPath != nil
-        let captureDate = project.captureDate ?? project.images.compactMap(\.captureDate).first
-        let path = project.publishPath ?? legacyPath ?? (hasSavedDestination ? "" :
-            SFTPConnection.suggestedPublishPath(captureDate: captureDate))
+        let destination = SFTPConnection.initialPublishDestination(project: project, projectName: projectName)
         self.defaultFilename = defaultFilename
-        if (project.publishFilename == nil && legacyFilename != nil)
-            || (project.publishPath == nil && legacyPath != nil) {
-            legacyDestination = (path, name)
-        } else {
-            legacyDestination = nil
-        }
-        _folder = State(initialValue: path)
-        _filename = State(initialValue: name)
+        _folder = State(initialValue: destination.path)
+        _filename = State(initialValue: destination.filename)
     }
 
     var body: some View {
@@ -89,14 +74,6 @@ struct PanoramaPublishView: View {
         .padding(24).frame(width: 510)
         .disabled(busy)
         .interactiveDismissDisabled(busy)
-        .onAppear {
-            // Preserve destinations saved locally by earlier builds when moving them into the document.
-            if let legacyDestination {
-                model.project.setPublishDestination(
-                    path: legacyDestination.path, filename: legacyDestination.filename
-                )
-            }
-        }
     }
 
     private func successMessage(for url: URL?) -> AttributedString {
